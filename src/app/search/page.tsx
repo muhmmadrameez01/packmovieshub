@@ -1,184 +1,165 @@
-"use client";
-
 import * as React from "react";
 import { Header } from "@/components/shared/Header";
 import { Footer } from "@/components/shared/Footer";
 import { MovieCard } from "@/components/shared/MovieCard";
-import { Search as SearchIcon, SlidersHorizontal, Star, Clock, Heart } from "lucide-react";
+import { Search as SearchIcon, SlidersHorizontal, Clock, Heart } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
+import { db } from "@/lib/db";
+import Link from "next/link";
+import { MovieStatus } from "@prisma/client";
 
-// Fallback mockup data when database search is not connected
-const ALL_MOCK_MOVIES = [
-  {
-    id: "1",
-    title: "Dune: Part Two",
-    slug: "dune-part-two",
-    posterUrl: "https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=400",
-    imdbRating: 8.6,
-    quality: "4K UHD",
-    releaseDate: "2024-03-01",
-    genre: "sci-fi",
-    year: "2024",
-  },
-  {
-    id: "2",
-    title: "Oppenheimer",
-    slug: "oppenheimer",
-    posterUrl: "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?q=80&w=400",
-    imdbRating: 8.9,
-    quality: "1080p FHD",
-    releaseDate: "2023-07-21",
-    genre: "drama",
-    year: "2023",
-  },
-  {
-    id: "3",
-    title: "Spider-Man: Across the Spider-Verse",
-    slug: "spider-man-across-the-spider-verse",
-    posterUrl: "https://images.unsplash.com/photo-1635805737707-575885ab0820?q=80&w=400",
-    imdbRating: 8.7,
-    quality: "2160p HDR",
-    releaseDate: "2023-06-02",
-    genre: "action",
-    year: "2023",
-  },
-];
+export const dynamic = "force-dynamic";
+
+interface SearchPageProps {
+  searchParams: Promise<{
+    q?: string;
+    genre?: string;
+    quality?: string;
+    year?: string;
+  }>;
+}
 
 const POPULAR_SEARCHES = ["Dune", "Oppenheimer", "Spider-Man", "Anime", "Action"];
 
-export default function SearchPage() {
-  const [query, setQuery] = React.useState("");
-  const [selectedGenre, setSelectedGenre] = React.useState<string | null>(null);
-  const [selectedQuality, setSelectedQuality] = React.useState<string | null>(null);
-  const [selectedYear, setSelectedYear] = React.useState<string | null>(null);
-  const [recentSearches, setRecentSearches] = React.useState<string[]>([]);
-  const [filteredMovies, setFilteredMovies] = React.useState(ALL_MOCK_MOVIES);
+async function getSearchFilterOptions() {
+  try {
+    const genres = await db.genre.findMany({ select: { name: true, slug: true } });
+    return { genres };
+  } catch (err) {
+    return { genres: [] };
+  }
+}
 
-  // Load recent searches from local storage on mount
-  React.useEffect(() => {
-    const saved = localStorage.getItem("recentSearches");
-    if (saved) {
-      try {
-        setRecentSearches(JSON.parse(saved));
-      } catch (e) {
-        console.error(e);
+async function searchMovies(params: Awaited<SearchPageProps["searchParams"]>) {
+  const { q, genre, quality, year } = params;
+
+  const where: any = {
+    AND: [
+      {
+        OR: [
+          { status: MovieStatus.PUBLISHED as any },
+          { status: MovieStatus.SCHEDULED as any, publishDate: { lte: new Date() } }
+        ]
       }
-    }
-  }, []);
-
-  // Sync search and filters
-  React.useEffect(() => {
-    let result = ALL_MOCK_MOVIES;
-
-    if (query) {
-      result = result.filter((m) =>
-        m.title.toLowerCase().includes(query.toLowerCase())
-      );
-    }
-
-    if (selectedGenre) {
-      result = result.filter((m) => m.genre === selectedGenre);
-    }
-
-    if (selectedQuality) {
-      result = result.filter((m) => m.quality.toLowerCase().includes(selectedQuality.toLowerCase()));
-    }
-
-    if (selectedYear) {
-      result = result.filter((m) => m.year === selectedYear);
-    }
-
-    setFilteredMovies(result);
-  }, [query, selectedGenre, selectedQuality, selectedYear]);
-
-  const handleSearchSubmit = (searchVal: string) => {
-    if (!searchVal.trim()) return;
-    setQuery(searchVal);
-    
-    // Update local storage
-    const updated = [searchVal, ...recentSearches.filter((s) => s !== searchVal)].slice(0, 5);
-    setRecentSearches(updated);
-    localStorage.setItem("recentSearches", JSON.stringify(updated));
+    ]
   };
 
-  const handleClearFilters = () => {
-    setQuery("");
-    setSelectedGenre(null);
-    setSelectedQuality(null);
-    setSelectedYear(null);
+  console.log("searchMovies parameters received:", { q, genre, quality, year });
+
+  if (q) {
+    const cleanQuery = q.trim();
+    const words = cleanQuery.split(/\s+/).filter(Boolean);
+    if (words.length > 0) {
+      const wordConditions = words.map((word) => ({
+        OR: [
+          { title: { contains: word, mode: "insensitive" } },
+          { shortDescription: { contains: word, mode: "insensitive" } },
+          { genres: { some: { name: { contains: word, mode: "insensitive" } } } },
+          { actors: { some: { name: { contains: word, mode: "insensitive" } } } },
+          { directors: { some: { name: { contains: word, mode: "insensitive" } } } },
+        ]
+      }));
+      where.AND.push(...wordConditions);
+    }
+  }
+
+  if (genre) {
+    where.AND.push({ genres: { some: { slug: genre } } });
+  }
+
+  if (quality) {
+    where.AND.push({ quality: { contains: quality, mode: "insensitive" } });
+  }
+
+  if (year) {
+    where.AND.push({
+      releaseDate: {
+        gte: new Date(`${year}-01-01`),
+        lte: new Date(`${year}-12-31`),
+      }
+    });
+  }
+
+  console.log("Prisma Search where clause:", JSON.stringify(where, null, 2));
+
+  try {
+    const movies = await db.movie.findMany({
+      where,
+      orderBy: { publishDate: "desc" },
+    });
+    return movies;
+  } catch (err) {
+    console.error("Search API error:", err);
+    return [];
+  }
+}
+
+export default async function SearchPage({ searchParams }: SearchPageProps) {
+  const resolvedSearchParams = await searchParams;
+  const { q, genre, quality, year } = resolvedSearchParams;
+
+  const { genres } = await getSearchFilterOptions();
+  const movies = await searchMovies(resolvedSearchParams);
+
+  // Build filter query strings
+  const getFilterUrl = (key: string, value: string | null) => {
+    const params = new URLSearchParams();
+    Object.entries(resolvedSearchParams).forEach(([k, v]) => {
+      if (v && k !== key) params.set(k, v);
+    });
+    if (value) params.set(key, value);
+    return `/search?${params.toString()}`;
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-[#060608]">
       <Header />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 flex-grow space-y-8">
         
         {/* Search Header Input Banner */}
         <div className="max-w-3xl mx-auto space-y-4">
-          <div className="relative">
+          <form action="/search" method="GET" className="relative">
             <Input
+              name="q"
               type="text"
               placeholder="Search by title, keywords, actors..."
-              className="pl-12 pr-24 py-6 text-base rounded-xl bg-secondary/30 focus-visible:ring-gold border-border/80 shadow-lg"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handleSearchSubmit(query);
-              }}
+              defaultValue={q || ""}
+              className="pl-12 pr-24 py-6 text-base rounded-xl bg-secondary/30 focus-visible:ring-gold border-border/80 shadow-lg text-white"
             />
             <SearchIcon className="w-5 h-5 text-muted absolute left-4 top-4.5" />
             <Button
+              type="submit"
               variant="primary"
               className="absolute right-2 top-2 h-9 text-stone-900 font-bold text-xs px-4"
-              onClick={() => handleSearchSubmit(query)}
             >
               Search
             </Button>
-          </div>
+          </form>
 
-          {/* Popular and recent queries rows */}
+          {/* Popular Search tags */}
           <div className="flex flex-wrap items-center gap-6 text-xs text-stone-400">
-            {recentSearches.length > 0 && (
-              <div className="flex items-center gap-2">
-                <span className="font-bold flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> Recent:</span>
-                <div className="flex gap-2">
-                  {recentSearches.map((term) => (
-                    <button
-                      key={term}
-                      onClick={() => setQuery(term)}
-                      className="hover:text-gold transition-colors underline underline-offset-2"
-                    >
-                      {term}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
             <div className="flex items-center gap-2">
-              <span className="font-bold flex items-center gap-1"><Heart className="w-3.5 h-3.5" /> Popular:</span>
-              <div className="flex gap-2">
+              <span className="font-bold flex items-center gap-1"><Heart className="w-3.5 h-3.5 text-red-500" /> Popular Searches:</span>
+              <div className="flex flex-wrap gap-2">
                 {POPULAR_SEARCHES.map((term) => (
-                  <button
+                  <Link
                     key={term}
-                    onClick={() => {
-                      setQuery(term);
-                      handleSearchSubmit(term);
-                    }}
+                    href={`/search?q=${encodeURIComponent(term)}`}
                     className="hover:text-gold transition-colors underline underline-offset-2"
                   >
                     {term}
-                  </button>
+                  </Link>
                 ))}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Filter Drawer / Columns */}
+        {/* Filter Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 pt-6">
           
           {/* Left Column: Filter panel sidebar */}
@@ -187,53 +168,61 @@ export default function SearchPage() {
               <h3 className="font-bold text-sm text-white flex items-center gap-2">
                 <SlidersHorizontal className="w-4.5 h-4.5 text-gold" /> Filter Portal
               </h3>
-              {(selectedGenre || selectedQuality || selectedYear || query) && (
-                <button
-                  onClick={handleClearFilters}
+              {(genre || quality || year || q) && (
+                <Link
+                  href="/search"
                   className="text-[10px] text-gold hover:underline font-bold"
                 >
                   Clear All
-                </button>
+                </Link>
               )}
             </div>
 
             {/* Genre filter block */}
-            <div className="space-y-2">
-              <h4 className="text-xs font-bold text-stone-300 uppercase tracking-wider">Genre</h4>
-              <div className="flex flex-wrap gap-2">
-                {["action", "sci-fi", "drama", "comedy", "thriller", "horror"].map((genre) => (
-                  <button
-                    key={genre}
-                    onClick={() => setSelectedGenre(selectedGenre === genre ? null : genre)}
-                    className={`text-[11px] font-semibold py-1 px-3.5 rounded-full border transition-all cursor-pointer ${
-                      selectedGenre === genre
-                        ? "bg-gold border-transparent text-stone-900"
-                        : "border-border/80 text-muted-foreground hover:border-gold/50"
-                    }`}
-                  >
-                    {genre.toUpperCase()}
-                  </button>
-                ))}
+            {genres.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-xs font-bold text-stone-300 uppercase tracking-wider">Genre</h4>
+                <div className="flex flex-wrap gap-2">
+                  {genres.map((g) => {
+                    const isSelected = genre === g.slug;
+                    return (
+                      <Link
+                        key={g.slug}
+                        href={getFilterUrl("genre", isSelected ? null : g.slug)}
+                        className={`text-[11px] font-semibold py-1 px-3.5 rounded-full border transition-all ${
+                          isSelected
+                            ? "bg-gold border-transparent text-stone-900 font-bold"
+                            : "border-border/85 text-muted-foreground hover:border-gold/50"
+                        }`}
+                      >
+                        {g.name}
+                      </Link>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Quality filter block */}
             <div className="space-y-2">
               <h4 className="text-xs font-bold text-stone-300 uppercase tracking-wider">Video Quality</h4>
               <div className="flex flex-wrap gap-2">
-                {["4K", "1080p", "720p"].map((quality) => (
-                  <button
-                    key={quality}
-                    onClick={() => setSelectedQuality(selectedQuality === quality ? null : quality)}
-                    className={`text-[11px] font-semibold py-1 px-3.5 rounded-full border transition-all cursor-pointer ${
-                      selectedQuality === quality
-                        ? "bg-gold border-transparent text-stone-900"
-                        : "border-border/80 text-muted-foreground hover:border-gold/50"
-                    }`}
-                  >
-                    {quality}
-                  </button>
-                ))}
+                {["4K", "1080p", "720p", "CAM"].map((qTag) => {
+                  const isSelected = quality === qTag;
+                  return (
+                    <Link
+                      key={qTag}
+                      href={getFilterUrl("quality", isSelected ? null : qTag)}
+                      className={`text-[11px] font-semibold py-1 px-3.5 rounded-full border transition-all ${
+                        isSelected
+                          ? "bg-gold border-transparent text-stone-900 font-bold"
+                          : "border-border/85 text-muted-foreground hover:border-gold/50"
+                      }`}
+                    >
+                      {qTag}
+                    </Link>
+                  );
+                })}
               </div>
             </div>
 
@@ -241,19 +230,22 @@ export default function SearchPage() {
             <div className="space-y-2">
               <h4 className="text-xs font-bold text-stone-300 uppercase tracking-wider">Release Year</h4>
               <div className="flex flex-wrap gap-2">
-                {["2024", "2023", "2022", "2021"].map((year) => (
-                  <button
-                    key={year}
-                    onClick={() => setSelectedYear(selectedYear === year ? null : year)}
-                    className={`text-[11px] font-semibold py-1 px-3.5 rounded-full border transition-all cursor-pointer ${
-                      selectedYear === year
-                        ? "bg-gold border-transparent text-stone-900"
-                        : "border-border/80 text-muted-foreground hover:border-gold/50"
-                    }`}
-                  >
-                    {year}
-                  </button>
-                ))}
+                {["2026", "2025", "2024", "2023", "2022", "2021"].map((yr) => {
+                  const isSelected = year === yr;
+                  return (
+                    <Link
+                      key={yr}
+                      href={getFilterUrl("year", isSelected ? null : yr)}
+                      className={`text-[11px] font-semibold py-1 px-3.5 rounded-full border transition-all ${
+                        isSelected
+                          ? "bg-gold border-transparent text-stone-900 font-bold"
+                          : "border-border/85 text-muted-foreground hover:border-gold/50"
+                      }`}
+                    >
+                      {yr}
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           </aside>
@@ -261,13 +253,13 @@ export default function SearchPage() {
           {/* Right Column: Search Results Grid */}
           <div className="lg:col-span-3 space-y-6">
             <div className="flex justify-between items-center text-xs text-muted-foreground border-b border-border/20 pb-3">
-              <span>Found <strong className="text-white font-bold">{filteredMovies.length}</strong> matches</span>
+              <span>Found <strong className="text-white font-bold">{movies.length}</strong> matches</span>
               <span>Showing all results</span>
             </div>
 
-            {filteredMovies.length > 0 ? (
+            {movies.length > 0 ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
-                {filteredMovies.map((movie) => (
+                {movies.map((movie) => (
                   <MovieCard
                     key={movie.id}
                     id={movie.id}
@@ -282,7 +274,7 @@ export default function SearchPage() {
               </div>
             ) : (
               <div className="bg-secondary/10 p-12 text-center rounded-2xl border border-border/20 text-stone-400">
-                No matches found matching your filters. Try clearing some selections.
+                No matches found matching your filters. Try clearing some selections or typing a different query.
               </div>
             )}
           </div>

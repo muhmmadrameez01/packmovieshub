@@ -4,6 +4,7 @@ export const downloadLinkSchema = z.object({
   source: z.string().min(1, "Source name is required"),
   url: z.string().url("Must be a valid URL"),
   quality: z.string().optional().nullable(),
+  isPack: z.boolean().default(false).optional(),
 });
 
 export const seoSettingSchema = z.object({

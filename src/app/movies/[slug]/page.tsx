@@ -343,36 +343,91 @@ export default async function MovieDetailsPage({ params }: MoviePageProps) {
             We store only verified connection URLs. Choose from our fast server links below.
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {movie.downloadLinks && movie.downloadLinks.length > 0 ? (
-              movie.downloadLinks.map((link: any) => (
-                <Card key={link.id} className="p-4 bg-secondary/30 border-border/40 hover:border-gold/30 hover:shadow-md transition-all flex items-center justify-between">
-                  <div className="space-y-1">
-                    <h4 className="font-bold text-sm text-white flex items-center gap-1.5">
-                      <Globe className="w-4 h-4 text-gold/80" /> {link.source}
-                    </h4>
-                    {link.quality && (
-                      <Badge variant="secondary" className="text-[10px] scale-90 -translate-x-1">
-                        {link.quality}
-                      </Badge>
-                    )}
+          {/* Grouped download links */}
+          {movie.downloadLinks && movie.downloadLinks.length > 0 ? (
+            <div className="space-y-8">
+              {/* Full Pack Downloads */}
+              {movie.downloadLinks.some((l: any) => l.isPack) && (
+                <div className="space-y-3">
+                  <h3 className="text-sm font-bold text-gold uppercase tracking-wider flex items-center gap-2">
+                    📦 Full Series / Season Pack Downloads
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {movie.downloadLinks
+                      .filter((link: any) => link.isPack)
+                      .map((link: any) => (
+                        <Card key={link.id} className="p-4 bg-gold/5 border-gold/20 hover:border-gold/50 hover:shadow-lg transition-all flex items-center justify-between">
+                          <div className="space-y-1">
+                            <h4 className="font-bold text-sm text-white flex items-center gap-1.5">
+                              <Globe className="w-4 h-4 text-gold" /> {link.source}
+                            </h4>
+                            <div className="flex items-center gap-1.5">
+                              <Badge variant="gold" className="text-[9px] font-extrabold uppercase px-1.5 py-0.5">
+                                Full Pack
+                              </Badge>
+                              {link.quality && (
+                                <Badge variant="secondary" className="text-[9px] px-1.5 py-0.5">
+                                  {link.quality}
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
+                          <a
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-block"
+                          >
+                            <Button variant="primary" size="sm" className="font-bold text-stone-900 text-xs shadow-md shadow-gold/10">
+                              Download Pack
+                            </Button>
+                          </a>
+                        </Card>
+                      ))}
                   </div>
-                  <a
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-block"
-                  >
-                    <Button variant="primary" size="sm" className="font-bold text-stone-900 text-xs">
-                      Download Link
-                    </Button>
-                  </a>
-                </Card>
-              ))
-            ) : (
-              <p className="text-sm text-stone-400">No download links available for this entry.</p>
-            )}
-          </div>
+                </div>
+              )}
+
+              {/* Single / Individual Downloads */}
+              {movie.downloadLinks.some((l: any) => !l.isPack) && (
+                <div className="space-y-3 pt-4 border-t border-border/10">
+                  <h3 className="text-sm font-bold text-stone-300 uppercase tracking-wider flex items-center gap-2">
+                    📄 Single / Individual Episode Links
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {movie.downloadLinks
+                      .filter((link: any) => !link.isPack)
+                      .map((link: any) => (
+                        <Card key={link.id} className="p-4 bg-secondary/30 border-border/40 hover:border-gold/30 hover:shadow-md transition-all flex items-center justify-between">
+                          <div className="space-y-1">
+                            <h4 className="font-bold text-sm text-white flex items-center gap-1.5">
+                              <Globe className="w-4 h-4 text-gold/80" /> {link.source}
+                            </h4>
+                            {link.quality && (
+                              <Badge variant="secondary" className="text-[10px] scale-90 -translate-x-1">
+                                {link.quality}
+                              </Badge>
+                            )}
+                          </div>
+                          <a
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-block"
+                          >
+                            <Button variant="primary" size="sm" className="font-bold text-stone-900 text-xs">
+                              Download Link
+                            </Button>
+                          </a>
+                        </Card>
+                      ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <p className="text-sm text-stone-400">No download links available for this entry.</p>
+          )}
         </section>
 
         {/* Divider */}

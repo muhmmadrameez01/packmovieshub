@@ -3,12 +3,14 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { Search, Film, Tv, BookOpen, User, LogOut, LayoutDashboard, Menu, X, FolderOpen } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/utils/cn";
 
 export function Header() {
+  const router = useRouter();
   const { data: session } = useSession();
   const [scrolled, setScrolled] = React.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
@@ -104,22 +106,23 @@ export function Header() {
 
         {/* Action Controls */}
         <div className="hidden md:flex items-center space-x-4">
-          {/* Quick Search */}
-          <div className="relative">
+          <form
+            action="/search"
+            method="GET"
+            className="relative"
+          >
             <input
               type="text"
+              name="q"
               placeholder="Search..."
-              className="bg-secondary/60 border border-border/60 hover:border-gold/50 rounded-full py-1.5 pl-4 pr-10 text-xs w-48 focus:w-64 focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition-all duration-300 placeholder:text-muted"
+              className="bg-secondary/60 border border-border/60 hover:border-gold/50 rounded-full py-1.5 pl-4 pr-10 text-xs w-48 focus:w-64 focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition-all duration-300 placeholder:text-muted text-white"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && searchQuery) {
-                  window.location.href = `/search?q=${encodeURIComponent(searchQuery)}`;
-                }
-              }}
             />
-            <Search className="w-4 h-4 text-muted absolute right-3 top-2 pointer-events-none" />
-          </div>
+            <button type="submit" className="absolute right-3 top-2 text-muted hover:text-gold transition-colors">
+              <Search className="w-4 h-4" />
+            </button>
+          </form>
 
           {/* User Authenticated */}
           {session ? (
@@ -169,21 +172,23 @@ export function Header() {
       {/* Mobile Search input bar */}
       {searchOpen && (
         <div className="md:hidden w-full px-4 py-3 bg-background/95 border-b border-border">
-          <div className="relative">
+          <form
+            action="/search"
+            method="GET"
+            className="relative"
+          >
             <input
               type="text"
+              name="q"
               placeholder="Search movies, tv shows, anime..."
-              className="bg-secondary/80 border border-border w-full rounded-md py-2 pl-4 pr-10 text-sm focus:outline-none focus:border-gold"
+              className="bg-secondary/80 border border-border w-full rounded-md py-2 pl-4 pr-10 text-sm focus:outline-none focus:border-gold text-white"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && searchQuery) {
-                  window.location.href = `/search?q=${encodeURIComponent(searchQuery)}`;
-                }
-              }}
             />
-            <Search className="w-4.5 h-4.5 text-muted absolute right-3 top-3" />
-          </div>
+            <button type="submit" className="absolute right-3 top-2.5 text-muted hover:text-gold transition-colors">
+              <Search className="w-4.5 h-4.5" />
+            </button>
+          </form>
         </div>
       )}
 

@@ -200,6 +200,7 @@ model DownloadLink {
   source    String   // Google Drive, OneDrive, Dropbox, Direct Link, Mirror
   url       String   @db.Text
   quality   String?  // Optional quality override (e.g. 1080p, 720p)
+  isPack    Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }

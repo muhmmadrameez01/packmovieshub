@@ -30,8 +30,8 @@ export default function MovieFormPage() {
   
   const [posterUrl, setPosterUrl] = React.useState("");
   const [backdropUrl, setBackdropUrl] = React.useState("");
-  const [downloadLinks, setDownloadLinks] = React.useState<{ source: string; url: string; quality?: string }[]>([
-    { source: "Google Drive", url: "" },
+  const [downloadLinks, setDownloadLinks] = React.useState<{ source: string; url: string; quality?: string; isPack?: boolean }[]>([
+    { source: "Google Drive", url: "", isPack: false },
   ]);
 
   const [selectedGenres, setSelectedGenres] = React.useState<string[]>([]);
@@ -66,8 +66,9 @@ export default function MovieFormPage() {
                     source: link.source,
                     url: link.url,
                     quality: link.quality ?? undefined,
+                    isPack: link.isPack ?? false,
                   }))
-                : [{ source: "Google Drive", url: "" }]
+                : [{ source: "Google Drive", url: "", isPack: false }]
             );
             setSelectedGenres(existing.genres.map((g: any) => g.id));
             setSelectedCategories(existing.categories.map((c: any) => c.id));
@@ -85,15 +86,15 @@ export default function MovieFormPage() {
   }, [editId]);
 
   const handleAddLink = () => {
-    setDownloadLinks([...downloadLinks, { source: "Direct Server Link", url: "" }]);
+    setDownloadLinks([...downloadLinks, { source: "Direct Server Link", url: "", isPack: false }]);
   };
 
   const handleRemoveLink = (index: number) => {
     const updated = downloadLinks.filter((_, i) => i !== index);
-    setDownloadLinks(updated.length > 0 ? updated : [{ source: "Google Drive", url: "" }]);
+    setDownloadLinks(updated.length > 0 ? updated : [{ source: "Google Drive", url: "", isPack: false }]);
   };
 
-  const handleLinkChange = (index: number, key: string, val: string) => {
+  const handleLinkChange = (index: number, key: string, val: any) => {
     const updated = [...downloadLinks];
     updated[index] = { ...updated[index], [key]: val };
     setDownloadLinks(updated);
@@ -103,6 +104,15 @@ export default function MovieFormPage() {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     
+    const cleanDownloadLinks = downloadLinks
+      .map(link => ({
+        source: link.source.trim(),
+        url: link.url.trim(),
+        quality: link.quality ? link.quality.trim() : null,
+        isPack: !!link.isPack
+      }))
+      .filter(link => link.url !== "");
+
     // Parse form values
     const data = {
       title: formData.get("title") as string,
@@ -130,7 +140,7 @@ export default function MovieFormPage() {
       actorIds: [],
       directorIds: [],
       writerIds: [],
-      downloadLinks,
+      downloadLinks: cleanDownloadLinks,
       seoSetting: {
         seoTitle: `${formData.get("title")} Download - Pack Movies Hub`,
         seoDescription: formData.get("shortDescription") as string,
@@ -316,6 +326,15 @@ export default function MovieFormPage() {
                       placeholder="e.g. 4K HDR"
                     />
                   </div>
+                  <label className="flex items-center space-x-1 text-[10px] text-stone-300 cursor-pointer select-none shrink-0 mb-1 sm:mb-0">
+                    <input
+                      type="checkbox"
+                      checked={!!link.isPack}
+                      onChange={(e) => handleLinkChange(index, "isPack", e.target.checked)}
+                      className="rounded text-gold focus:ring-gold"
+                    />
+                    <span>Full Pack</span>
+                  </label>
                   {downloadLinks.length > 1 && (
                     <Button type="button" variant="danger" size="icon" onClick={() => handleRemoveLink(index)} className="shrink-0 h-10 w-10">
                       <Trash2 className="w-4 h-4 text-white" />

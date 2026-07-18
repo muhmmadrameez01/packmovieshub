@@ -1,308 +1,195 @@
 import * as React from "react";
 import { Header } from "@/components/shared/Header";
 import { Footer } from "@/components/shared/Footer";
-import { MovieRow } from "@/components/shared/MovieRow";
 import { db } from "@/lib/db";
 import Link from "next/link";
-import Image from "next/image";
-import { Film, Calendar, Star, BookOpen } from "lucide-react";
+import { Film, Calendar, Star, ChevronLeft, ChevronRight } from "lucide-react";
 import { AdSlot } from "@/components/shared/AdSlot";
-import { AdPosition } from "@prisma/client";
+import { AdPosition, MovieStatus } from "@prisma/client";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
 
 export const dynamic = "force-dynamic";
 
-// Safe database fetch with fallback mock data for bootstrap demo
-async function getHomepageData() {
+interface HomePageProps {
+  searchParams: Promise<{
+    page?: string;
+  }>;
+}
+
+async function getHomepageGridData(page: number) {
+  const pageSize = 20;
+  const skip = (page - 1) * pageSize;
+
+  const where = {
+    OR: [
+      { status: MovieStatus.PUBLISHED as any },
+      { status: MovieStatus.SCHEDULED as any, publishDate: { lte: new Date() } }
+    ]
+  };
+
   try {
-    const [mostDownloaded, trending, latestMovies, latestTvShows, latestAnime, blogs, categories, packCollection] = await Promise.all([
-      // Hero: most downloaded movies
+    const [movies, totalCount] = await Promise.all([
       db.movie.findMany({
-        where: {
-          OR: [
-            { status: "PUBLISHED" },
-            { status: "SCHEDULED", publishDate: { lte: new Date() } },
-          ],
-        },
-        take: 5,
-        orderBy: { downloadsCount: "desc" },
-      }),
-      db.movie.findMany({
-        where: {
-          trending: true,
-          OR: [
-            { status: "PUBLISHED" },
-            { status: "SCHEDULED", publishDate: { lte: new Date() } },
-          ],
-        },
-        take: 10,
+        where,
         orderBy: { publishDate: "desc" },
+        skip,
+        take: pageSize,
       }),
-      db.movie.findMany({
-        where: {
-          contentType: "MOVIE",
-          OR: [
-            { status: "PUBLISHED" },
-            { status: "SCHEDULED", publishDate: { lte: new Date() } },
-          ],
-        },
-        take: 10,
-        orderBy: { publishDate: "desc" },
-      }),
-      db.movie.findMany({
-        where: {
-          contentType: "TV_SHOW",
-          OR: [
-            { status: "PUBLISHED" },
-            { status: "SCHEDULED", publishDate: { lte: new Date() } },
-          ],
-        },
-        take: 10,
-        orderBy: { publishDate: "desc" },
-      }),
-      db.movie.findMany({
-        where: {
-          contentType: "ANIME",
-          OR: [
-            { status: "PUBLISHED" },
-            { status: "SCHEDULED", publishDate: { lte: new Date() } },
-          ],
-        },
-        take: 10,
-        orderBy: { publishDate: "desc" },
-      }),
-      db.blog.findMany({
-        where: { status: "PUBLISHED" },
-        take: 3,
-        orderBy: { publishDate: "desc" },
-        include: { author: true },
-      }),
-      db.movieCategory.findMany({
-        orderBy: { name: "asc" },
-      }),
-      // Pack Collection category movies
-      db.movie.findMany({
-        where: {
-          categories: { some: { slug: "pack-collection" } },
-          OR: [
-            { status: "PUBLISHED" },
-            { status: "SCHEDULED", publishDate: { lte: new Date() } },
-          ],
-        },
-        take: 12,
-        orderBy: { publishDate: "desc" },
-      }),
+      db.movie.count({ where }),
     ]);
 
     return {
-      mostDownloaded,
-      trending,
-      latestMovies,
-      latestTvShows,
-      latestAnime,
-      blogs,
-      categories,
-      packCollection,
+      movies,
+      totalCount,
+      totalPages: Math.ceil(totalCount / pageSize),
+      currentPage: page,
       isFallback: false,
     };
-  } catch (error) {
-    console.warn("Database connection offline. Using Pack Movies Hub premium fallback mock data.");
-    
-    // Premium Mock Data
-    const mockMovies = [
-      {
-        id: "1",
-        title: "Dune: Part Two",
-        slug: "dune-part-two",
-        posterUrl: "https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=400",
-        backdropUrl: "https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=1200",
-        shortDescription: "Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators who destroyed his family.",
-        imdbRating: 8.6,
-        quality: "4K UHD",
-        releaseDate: new Date("2024-03-01"),
-        runtime: 166,
-      },
-      {
-        id: "2",
-        title: "Oppenheimer",
-        slug: "oppenheimer",
-        posterUrl: "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?q=80&w=400",
-        backdropUrl: "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?q=80&w=1200",
-        shortDescription: "The story of American scientist J. Robert Oppenheimer and his role in the development of the atomic bomb.",
-        imdbRating: 8.9,
-        quality: "1080p FHD",
-        releaseDate: new Date("2023-07-21"),
-        runtime: 180,
-      },
-      {
-        id: "3",
-        title: "Spider-Man: Across the Spider-Verse",
-        slug: "spider-man-across-the-spider-verse",
-        posterUrl: "https://images.unsplash.com/photo-1635805737707-575885ab0820?q=80&w=400",
-        backdropUrl: "https://images.unsplash.com/photo-1635805737707-575885ab0820?q=80&w=1200",
-        shortDescription: "Miles Morales catapults across the Multiverse, where he encounters a team of Spider-People charged with protecting its very existence.",
-        imdbRating: 8.7,
-        quality: "2160p HDR",
-        releaseDate: new Date("2023-06-02"),
-        runtime: 140,
-      },
-    ];
-
-    const mockBlogs = [
-      {
-        id: "b1",
-        title: "Why 'Dune: Part Two' is a Cinematographic Masterpiece",
-        slug: "why-dune-2-is-a-masterpiece",
-        featuredImage: "https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=600",
-        publishDate: new Date("2024-03-10"),
-        readingTime: 6,
-        content: "",
-        author: { name: "Aria Thorne" },
-      },
-      {
-        id: "b2",
-        title: "The Ultimate Guide to 4K Blu-ray HDR Formats",
-        slug: "guide-to-4k-hdr-formats",
-        featuredImage: "https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=600",
-        publishDate: new Date("2024-02-18"),
-        readingTime: 8,
-        content: "",
-        author: { name: "Marcus Gold" },
-      },
-    ];
-
+  } catch (err) {
+    console.warn("Database offline. Returning mockup grid data.");
+    const mockMovies = Array.from({ length: 20 }, (_, i) => ({
+      id: `mock-${i}`,
+      title: `Mock Movie ${i + 1}`,
+      slug: `mock-movie-${i + 1}`,
+      posterUrl: "https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=400",
+      imdbRating: 8.0,
+      quality: "1080p FHD",
+      releaseDate: new Date(),
+    }));
     return {
-      mostDownloaded: mockMovies,
-      trending: mockMovies,
-      latestMovies: mockMovies,
-      latestTvShows: mockMovies,
-      latestAnime: mockMovies,
-      blogs: mockBlogs,
-      categories: [
-        { name: "🎬 Hollywood Movies", slug: "hollywood-movies" },
-        { name: "🎥 Bollywood Movies", slug: "bollywood-movies" },
-        { name: "🔊 Dual Audio Movies", slug: "dual-audio-movies" },
-        { name: "📺 TV Series", slug: "web-series" },
-        { name: "🏮 Anime Portal", slug: "anime-portal" },
-      ],
-      packCollection: mockMovies,
+      movies: mockMovies,
+      totalCount: 20,
+      totalPages: 1,
+      currentPage: 1,
       isFallback: true,
     };
   }
 }
 
-export default async function HomePage() {
-  const { mostDownloaded, trending, latestMovies, latestTvShows, latestAnime, blogs, categories, packCollection, isFallback } = await getHomepageData();
+export default async function HomePage({ searchParams }: HomePageProps) {
+  const resolvedParams = await searchParams;
+  const currentPage = Number(resolvedParams.page) || 1;
+  const { movies, totalPages, isFallback } = await getHomepageGridData(currentPage);
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-[#060608]">
       <Header />
       
       {/* Main Container */}
-      <main className="flex-grow pt-24 pb-8 space-y-12">
+      <main className="flex-grow pt-28 pb-16 space-y-8 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+        
         {/* Header Ad Slot */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <AdSlot position={AdPosition.HEADER} />
-        </div>
+        <AdSlot position={AdPosition.HEADER} />
 
         {isFallback && (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="bg-gold/10 border border-gold/20 rounded-lg p-3 text-xs text-gold/90 text-center glow-gold">
-              Note: System is currently running in Preview Mode using mock items. Configure the database string in .env and run migrations to display live entries.
-            </div>
+          <div className="bg-gold/10 border border-gold/20 rounded-lg p-3 text-xs text-gold/90 text-center glow-gold">
+            Note: System is currently running in Preview Mode using mock items. Configure the database string in .env and run migrations to display live entries.
           </div>
         )}
 
-        {/* Rows sections */}
-        <MovieRow title="Trending Content" movies={trending} />
-        
-        <MovieRow title="Latest Movies" movies={latestMovies} />
-
-        <MovieRow title="Latest TV Series" movies={latestTvShows} />
-
-        <MovieRow title="Latest Anime" movies={latestAnime} />
-
-        {/* Pack Collection Grid */}
-        {packCollection && packCollection.length > 0 && (
-          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-16">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white border-l-4 border-gold pl-3">
-                📦 Pack Collection
-              </h2>
-              <Link href="/pack-collection" className="text-xs text-gold hover:underline font-semibold">
-                View All →
-              </Link>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-              {packCollection.map((movie) => (
-                <Link key={movie.id} href={`/movies/${movie.slug}`} className="group">
-                  <div className="relative aspect-[2/3] rounded-xl overflow-hidden border border-border/40 bg-stone-900 hover:border-gold/60 transition-all duration-300 shadow-md hover:scale-[1.03]">
+        {/* Unified 4-Column Grid Listings */}
+        {movies.length === 0 ? (
+          <div className="text-center py-24 text-stone-500 text-sm border border-dashed border-border/40 rounded-2xl">
+            <Film className="w-12 h-12 mx-auto mb-4 text-stone-700" />
+            No movies available in the database.
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-6">
+            {movies.map((movie) => (
+              <Link key={movie.id} href={`/movies/${movie.slug}`} className="group select-none">
+                <Card className="p-0 bg-transparent border-0 overflow-hidden relative space-y-2">
+                  <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-border/60 bg-stone-900 group-hover:border-gold/50 group-hover:scale-[1.02] transition-all duration-300">
                     <img
-                      src={movie.posterUrl || "/placeholder-poster.png"}
+                      src={movie.posterUrl}
                       alt={movie.title}
-                      className="w-full h-full object-cover group-hover:brightness-110 transition-all"
+                      className="w-full h-full object-cover"
                       loading="lazy"
                     />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-2">
-                      <p className="text-[10px] sm:text-xs font-bold text-white line-clamp-2 leading-tight">{movie.title}</p>
-                      {movie.quality && <span className="text-[9px] text-gold/90 font-semibold">{movie.quality}</span>}
+                    
+                    <div className="absolute top-2 left-2 z-10">
+                      <Badge variant="gold" className="text-[9px] uppercase font-bold py-0.5 px-2">
+                        {movie.quality}
+                      </Badge>
                     </div>
+
+                    {movie.imdbRating && (
+                      <div className="absolute bottom-2 right-2 z-10 flex items-center space-x-1 bg-stone-950/80 px-2 py-0.5 rounded text-[10px] text-gold font-bold">
+                        <Star className="w-3 h-3 fill-gold text-gold" />
+                        <span>{movie.imdbRating.toFixed(1)}</span>
+                      </div>
+                    )}
                   </div>
-                </Link>
-              ))}
-            </div>
-          </section>
+
+                  <div className="space-y-1 py-1">
+                    <h3 className="font-bold text-xs sm:text-sm text-stone-200 group-hover:text-gold transition-colors duration-200 line-clamp-1">
+                      {movie.title}
+                    </h3>
+                    {movie.releaseDate && (
+                      <span className="text-[10px] text-muted-foreground flex items-center gap-1 font-semibold">
+                        <Calendar className="w-3.5 h-3.5" />
+                        {new Date(movie.releaseDate).getFullYear()}
+                      </span>
+                    )}
+                  </div>
+                </Card>
+              </Link>
+            ))}
+          </div>
         )}
 
         {/* Footer Ad Slot */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-8">
-          <AdSlot position={AdPosition.FOOTER} />
-        </div>
+        <AdSlot position={AdPosition.FOOTER} />
 
-        {/* Latest Blogs Row */}
-        {blogs && blogs.length > 0 && (
-          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-16">
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mb-8 border-l-4 border-gold pl-3">
-              Editorial & Cinema News
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {blogs.map((blog) => (
-                <div
-                  key={blog.id}
-                  className="group flex flex-col sm:flex-row gap-6 items-start bg-secondary/20 p-4 rounded-xl border border-border/30 hover:border-gold/30 transition-all"
-                >
-                  <div className="relative aspect-[16/10] w-full sm:w-48 overflow-hidden rounded-lg shrink-0">
-                    <Image
-                      src={blog.featuredImage}
-                      alt={blog.title}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  </div>
-                  <div className="space-y-2 flex-grow flex flex-col justify-between h-full py-1">
-                    <div>
-                      <div className="flex items-center space-x-3 text-[11px] text-muted-foreground">
-                        <span className="flex items-center gap-1">
-                          <Calendar className="w-3.5 h-3.5" />
-                          {new Date(blog.publishDate).toLocaleDateString()}
-                        </span>
-                        <span>•</span>
-                        <span>{blog.readingTime} min read</span>
-                      </div>
-                      <Link href={`/blogs/${blog.slug}`}>
-                        <h3 className="font-bold text-base text-white mt-1 group-hover:text-gold transition-colors line-clamp-2">
-                          {blog.title}
-                        </h3>
-                      </Link>
-                    </div>
-                    <span className="text-xs text-gold font-medium inline-flex items-center gap-1 group-hover:underline mt-4">
-                      Read Article <BookOpen className="w-3 h-3" />
-                    </span>
-                  </div>
-                </div>
-              ))}
+        {/* Pagination Controls */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-center space-x-2 pt-8 border-t border-border/30">
+            {currentPage > 1 ? (
+              <Link href={`/?page=${currentPage - 1}`} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border/60 bg-secondary/20 hover:border-gold/50 text-stone-300 text-xs font-semibold hover:text-gold transition-all">
+                <ChevronLeft className="w-4 h-4" /> Previous
+              </Link>
+            ) : (
+              <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border/20 bg-secondary/5 text-stone-600 text-xs font-semibold cursor-not-allowed">
+                <ChevronLeft className="w-4 h-4" /> Previous
+              </span>
+            )}
+
+            <div className="flex items-center space-x-1">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
+                const isCurrent = p === currentPage;
+                // Only show a limited page window for clean interface if totalPages is large
+                if (totalPages > 6 && Math.abs(p - currentPage) > 2 && p !== 1 && p !== totalPages) {
+                  if (p === 2 || p === totalPages - 1) return <span key={p} className="text-stone-600 text-xs">...</span>;
+                  return null;
+                }
+                return (
+                  <Link
+                    key={p}
+                    href={`/?page=${p}`}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
+                      isCurrent
+                        ? "bg-gold border-gold text-stone-900 shadow-md shadow-gold/20"
+                        : "border-border/60 bg-secondary/10 text-stone-400 hover:border-gold/40 hover:text-white"
+                    }`}
+                  >
+                    {p}
+                  </Link>
+                );
+              })}
             </div>
-          </section>
+
+            {currentPage < totalPages ? (
+              <Link href={`/?page=${currentPage + 1}`} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border/60 bg-secondary/20 hover:border-gold/50 text-stone-300 text-xs font-semibold hover:text-gold transition-all">
+                Next <ChevronRight className="w-4 h-4" />
+              </Link>
+            ) : (
+              <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border/20 bg-secondary/5 text-stone-600 text-xs font-semibold cursor-not-allowed">
+                Next <ChevronRight className="w-4 h-4" />
+              </span>
+            )}
+          </div>
         )}
+
       </main>
 
       <Footer />

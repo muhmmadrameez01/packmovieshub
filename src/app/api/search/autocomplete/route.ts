@@ -10,14 +10,23 @@ export async function GET(req: Request) {
       return NextResponse.json([]);
     }
 
-    const matches = await db.movie.findMany({
-      where: {
-        status: "PUBLISHED",
+    const cleanQuery = query.trim();
+    const words = cleanQuery.split(/\s+/).filter(Boolean);
+    const where: any = {
+      status: "PUBLISHED",
+    };
+
+    if (words.length > 0) {
+      where.AND = words.map((word) => ({
         OR: [
-          { title: { contains: query } },
-          { slug: { contains: query } },
-        ],
-      },
+          { title: { contains: word, mode: "insensitive" } },
+          { slug: { contains: word, mode: "insensitive" } },
+        ]
+      }));
+    }
+
+    const matches = await db.movie.findMany({
+      where,
       select: {
         id: true,
         title: true,
