@@ -104,13 +104,7 @@ export default function LoginPage() {
             </div>
           </form>
 
-          {/* Quick Info Credentials block */}
-          <div className="mt-6 border-t border-border/30 pt-4 text-center">
-            <p className="text-[10px] text-muted-foreground leading-relaxed">
-              Default Admin Login for preview test:<br />
-              <strong className="text-stone-300">admin@packmovieshub.com</strong> / <strong className="text-stone-300">AdminPassword123</strong>
-            </p>
-          </div>
+
         </Card>
       </div>
 
