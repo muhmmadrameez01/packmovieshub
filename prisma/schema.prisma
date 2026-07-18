@@ -1,0 +1,404 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  EDITOR
+  USER
+}
+
+enum MovieStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+  ARCHIVED
+}
+
+enum BlogStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+}
+
+enum AdPosition {
+  HEADER
+  FOOTER
+  SIDEBAR
+  MOVIE_PLAYER
+  BLOG_INLINE
+  STICKY
+  MOBILE
+  POPUP
+}
+
+enum ContentType {
+  MOVIE
+  TV_SHOW
+  ANIME
+}
+
+model User {
+  id            String     @id @default(uuid())
+  name          String?
+  email         String     @unique
+  emailVerified DateTime?
+  password      String?
+  image         String?
+  role          Role       @default(USER)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  accounts      Account[]
+  sessions      Session[]
+  comments      Comment[]
+  blogs         Blog[]
+  auditLogs     AuditLog[]
+}
+
+model Account {
+  id                String  @id @default(uuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  @@unique([identifier, token])
+}
+
+model Movie {
+  id                String       @id @default(uuid())
+  title             String
+  slug              String       @unique
+  contentType       ContentType  @default(MOVIE)
+  shortDescription  String       @db.VarChar(500)
+  longDescription   String       @db.Text
+  posterUrl         String
+  backdropUrl       String
+  trailerUrl        String?
+  releaseDate       DateTime?
+  runtime           Int?         // in minutes
+  imdbRating        Float?
+  quality           String       // CAM, HD, FHD, 4K
+  subtitle          String?      // Yes/No or Languages
+  fileSize          String?      // e.g., "1.4 GB"
+  status            MovieStatus  @default(DRAFT)
+  featured          Boolean      @default(false)
+  trending          Boolean      @default(false)
+  recommended       Boolean      @default(false)
+  editorsChoice     Boolean      @default(false)
+  publishDate       DateTime     @default(now())
+  views             Int          @default(0)
+  downloadsCount    Int          @default(0)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  // Relationships
+  countryId         String?
+  country           Country?     @relation(fields: [countryId], references: [id])
+  languageId        String?
+  language          Language?    @relation(fields: [languageId], references: [id])
+  studioId          String?
+  studio            Studio?      @relation(fields: [studioId], references: [id])
+  
+  genres            Genre[]      @relation("MovieGenres")
+  actors            Actor[]      @relation("MovieActors")
+  directors         Director[]   @relation("MovieDirectors")
+  writers           Writer[]     @relation("MovieWriters")
+  downloadLinks     DownloadLink[]
+  comments          Comment[]
+  galleryImages     GalleryImage[]
+  seasons           Season[]
+  categories        MovieCategory[] @relation("MovieCategories")
+  
+  // Self-relation for Related Movies (Many-to-Many)
+  relatedFrom       Movie[]      @relation("RelatedMovies")
+  relatedTo         Movie[]      @relation("RelatedMovies")
+  
+  // One-to-one SEO
+  seoSetting        SeoSetting?  @relation(fields: [seoSettingId], references: [id])
+  seoSettingId      String?      @unique
+
+  @@index([slug])
+  @@index([contentType])
+  @@index([status])
+  @@index([featured])
+  @@index([trending])
+  @@index([recommended])
+}
+
+model GalleryImage {
+  id        String   @id @default(uuid())
+  url       String   @db.Text
+  movieId   String
+  movie     Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+}
+
+model Season {
+  id          String    @id @default(uuid())
+  number      Int
+  title       String?
+  movieId     String
+  movie       Movie     @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  episodes    Episode[]
+  
+  @@unique([movieId, number])
+}
+
+model Episode {
+  id          String   @id @default(uuid())
+  number      Int
+  title       String
+  slug        String   @unique
+  thumbnail   String?
+  runtime     Int?
+  releaseDate DateTime?
+  seasonId    String
+  season      Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  downloadLinks EpisodeDownloadLink[]
+}
+
+model EpisodeDownloadLink {
+  id        String   @id @default(uuid())
+  episodeId String
+  episode   Episode  @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  source    String   // Google Drive, OneDrive, etc.
+  url       String   @db.Text
+  quality   String?
+}
+
+model DownloadLink {
+  id        String   @id @default(uuid())
+  movieId   String
+  movie     Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  source    String   // Google Drive, OneDrive, Dropbox, Direct Link, Mirror
+  url       String   @db.Text
+  quality   String?  // Optional quality override (e.g. 1080p, 720p)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Genre {
+  id           String      @id @default(uuid())
+  name         String      @unique
+  slug         String      @unique
+  movies       Movie[]     @relation("MovieGenres")
+  seoSettingId String?     @unique
+  seoSetting   SeoSetting? @relation(fields: [seoSettingId], references: [id])
+}
+
+model Actor {
+  id           String      @id @default(uuid())
+  name         String
+  slug         String      @unique
+  imageUrl     String?
+  bio          String?     @db.Text
+  movies       Movie[]     @relation("MovieActors")
+  seoSettingId String?     @unique
+  seoSetting   SeoSetting? @relation(fields: [seoSettingId], references: [id])
+}
+
+model Director {
+  id           String      @id @default(uuid())
+  name         String
+  slug         String      @unique
+  imageUrl     String?
+  bio          String?     @db.Text
+  movies       Movie[]     @relation("MovieDirectors")
+  seoSettingId String?     @unique
+  seoSetting   SeoSetting? @relation(fields: [seoSettingId], references: [id])
+}
+
+model Writer {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  movies    Movie[]  @relation("MovieWriters")
+}
+
+model Studio {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  movies    Movie[]
+}
+
+model Country {
+  id           String      @id @default(uuid())
+  name         String      @unique
+  slug         String      @unique
+  movies       Movie[]
+  seoSettingId String?     @unique
+  seoSetting   SeoSetting? @relation(fields: [seoSettingId], references: [id])
+}
+
+model Language {
+  id           String      @id @default(uuid())
+  name         String      @unique
+  slug         String      @unique
+  movies       Movie[]
+  seoSettingId String?     @unique
+  seoSetting   SeoSetting? @relation(fields: [seoSettingId], references: [id])
+}
+
+model Blog {
+  id              String      @id @default(uuid())
+  title           String
+  slug            String      @unique
+  content         String      @db.Text // Rich text html content
+  featuredImage   String
+  status          BlogStatus  @default(DRAFT)
+  publishDate     DateTime    @default(now())
+  readingTime     Int?
+  views           Int         @default(0)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  
+  authorId        String
+  author          User        @relation(fields: [authorId], references: [id])
+  categories      BlogCategory[]
+  tags            BlogTag[]
+  comments        Comment[]
+  
+  // One-to-one SEO
+  seoSettingId    String?     @unique
+  seoSetting      SeoSetting? @relation(fields: [seoSettingId], references: [id])
+
+  @@index([slug])
+  @@index([status])
+}
+
+model BlogCategory {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  slug      String   @unique
+  blogs     Blog[]
+}
+
+model BlogTag {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  slug      String   @unique
+  blogs     Blog[]
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  content   String   @db.Text
+  approved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Relations to either Movie or Blog (Nullable)
+  movieId   String?
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  blogId    String?
+  blog      Blog?    @relation(fields: [blogId], references: [id], onDelete: Cascade)
+}
+
+model SeoSetting {
+  id             String    @id @default(uuid())
+  seoTitle       String?
+  seoDescription String?   @db.VarChar(500)
+  keywords       String?   @db.VarChar(500) // comma separated
+  focusKeyword   String?
+  canonicalUrl   String?
+  robots         String?   @default("index, follow") // index, noindex, follow, nofollow
+  ogTitle        String?
+  ogDescription  String?   @db.VarChar(500)
+  ogImage        String?
+  twitterCard    String?   @default("summary_large_image")
+  twitterTitle   String?
+  twitterDescription String? @db.VarChar(500)
+  twitterImage   String?
+  
+  // Backward relations for lookup optimization
+  movie          Movie?
+  blog           Blog?
+  genre          Genre?
+  actor          Actor?
+  director       Director?
+  country        Country?
+  language       Language?
+  movieCategory  MovieCategory?
+}
+
+model Ad {
+  id          String     @id @default(uuid())
+  name        String
+  position    AdPosition
+  code        String     @db.Text // HTML or JS script content
+  active      Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Setting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String   // E.g., "CREATE_MOVIE", "UPDATE_SETTINGS"
+  details   String   @db.Text
+  ipAddress String?
+  createdAt DateTime @default(now())
+}
+
+model SearchKeyword {
+  id        String   @id @default(uuid())
+  keyword   String   @unique
+  count     Int      @default(1)
+  updatedAt DateTime @updatedAt
+}
+
+model VisitorLog {
+  id        String   @id @default(uuid())
+  ipHash    String
+  userAgent String?
+  country   String?
+  path      String
+  createdAt DateTime @default(now())
+}
+
+model MovieCategory {
+  id           String      @id @default(uuid())
+  name         String      @unique
+  slug         String      @unique
+  movies       Movie[]     @relation("MovieCategories")
+  seoSettingId String?     @unique
+  seoSetting   SeoSetting? @relation(fields: [seoSettingId], references: [id])
+}

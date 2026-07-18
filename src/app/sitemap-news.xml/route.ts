@@ -1,0 +1,52 @@
+import { NextResponse } from "next/server";
+import { db } from "@/lib/db";
+
+export async function GET() {
+  const baseUrl = process.env.NEXTAUTH_URL || "https://packmovieshub.com";
+
+  let xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">`;
+
+  try {
+    const blogs = await db.blog.findMany({
+      where: {
+        status: "PUBLISHED",
+      },
+      select: {
+        slug: true,
+        title: true,
+        publishDate: true,
+      },
+      orderBy: {
+        publishDate: "desc",
+      },
+      take: 100, // Google news expects articles from the last 2 days, limit to top 100 latest items
+    });
+
+    blogs.forEach((blog) => {
+      xml += `
+  <url>
+    <loc>${baseUrl}/blogs/${blog.slug}</loc>
+    <news:news>
+      <news:publication>
+        <news:name>Pack Movies Hub</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>${blog.publishDate.toISOString()}</news:publication_date>
+      <news:title>${blog.title}</news:title>
+    </news:news>
+  </url>`;
+    });
+  } catch (error) {
+    console.warn("News sitemap: Database offline or error. Returning base wrapper.");
+  }
+
+  xml += `\n</urlset>`;
+
+  return new NextResponse(xml, {
+    headers: {
+      "Content-Type": "application/xml; charset=utf-8",
+    },
+  });
+}
