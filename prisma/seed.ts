@@ -159,6 +159,7 @@ async function main() {
       { name: "🔊 Dual Audio Movies", slug: "dual-audio-movies" },
       { name: "📺 Web Series", slug: "web-series" },
       { name: "🏮 Anime Portal", slug: "anime-portal" },
+      { name: "📦 Pack Collection", slug: "pack-collection" },
     ];
 
     const categoryMap: Record<string, any> = {};

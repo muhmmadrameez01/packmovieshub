@@ -1,7 +1,6 @@
 import * as React from "react";
 import { Header } from "@/components/shared/Header";
 import { Footer } from "@/components/shared/Footer";
-import { HeroSlider } from "@/components/shared/HeroSlider";
 import { MovieRow } from "@/components/shared/MovieRow";
 import { db } from "@/lib/db";
 import Link from "next/link";
@@ -15,17 +14,17 @@ export const dynamic = "force-dynamic";
 // Safe database fetch with fallback mock data for bootstrap demo
 async function getHomepageData() {
   try {
-    const [featured, trending, latestMovies, latestTvShows, latestAnime, blogs, categories] = await Promise.all([
+    const [mostDownloaded, trending, latestMovies, latestTvShows, latestAnime, blogs, categories, packCollection] = await Promise.all([
+      // Hero: most downloaded movies
       db.movie.findMany({
         where: {
-          featured: true,
           OR: [
             { status: "PUBLISHED" },
             { status: "SCHEDULED", publishDate: { lte: new Date() } },
           ],
         },
         take: 5,
-        orderBy: { publishDate: "desc" },
+        orderBy: { downloadsCount: "desc" },
       }),
       db.movie.findMany({
         where: {
@@ -80,16 +79,29 @@ async function getHomepageData() {
       db.movieCategory.findMany({
         orderBy: { name: "asc" },
       }),
+      // Pack Collection category movies
+      db.movie.findMany({
+        where: {
+          categories: { some: { slug: "pack-collection" } },
+          OR: [
+            { status: "PUBLISHED" },
+            { status: "SCHEDULED", publishDate: { lte: new Date() } },
+          ],
+        },
+        take: 12,
+        orderBy: { publishDate: "desc" },
+      }),
     ]);
 
     return {
-      featured,
+      mostDownloaded,
       trending,
       latestMovies,
       latestTvShows,
       latestAnime,
       blogs,
       categories,
+      packCollection,
       isFallback: false,
     };
   } catch (error) {
@@ -159,7 +171,7 @@ async function getHomepageData() {
     ];
 
     return {
-      featured: mockMovies,
+      mostDownloaded: mockMovies,
       trending: mockMovies,
       latestMovies: mockMovies,
       latestTvShows: mockMovies,
@@ -172,23 +184,21 @@ async function getHomepageData() {
         { name: "📺 TV Series", slug: "web-series" },
         { name: "🏮 Anime Portal", slug: "anime-portal" },
       ],
+      packCollection: mockMovies,
       isFallback: true,
     };
   }
 }
 
 export default async function HomePage() {
-  const { featured, trending, latestMovies, latestTvShows, latestAnime, blogs, categories, isFallback } = await getHomepageData();
+  const { mostDownloaded, trending, latestMovies, latestTvShows, latestAnime, blogs, categories, packCollection, isFallback } = await getHomepageData();
 
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
       
-      {/* Hero Banner Slider */}
-      <HeroSlider movies={featured} />
-
       {/* Main Container */}
-      <main className="flex-grow py-8 space-y-12">
+      <main className="flex-grow pt-24 pb-8 space-y-12">
         {/* Header Ad Slot */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <AdSlot position={AdPosition.HEADER} />
@@ -211,26 +221,37 @@ export default async function HomePage() {
 
         <MovieRow title="Latest Anime" movies={latestAnime} />
 
-        {/* Popular Genres selection */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-16">
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white mb-6 border-l-4 border-gold pl-3">
-            Popular Genres
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
-            {["Action", "Comedy", "Drama", "Sci-Fi", "Thriller", "Horror"].map((genre) => (
-              <Link
-                key={genre}
-                href={`/genres/${genre.toLowerCase()}`}
-                className="group relative h-20 rounded-xl overflow-hidden border border-border/40 flex items-center justify-center bg-secondary/30 hover:border-gold/60 transition-all duration-300 shadow-md hover:scale-[1.03]"
-              >
-                <div className="absolute inset-0 bg-gradient-to-t from-stone-950 to-stone-900/40 opacity-70 group-hover:opacity-40 transition-opacity" />
-                <span className="relative text-sm font-bold tracking-wider text-white group-hover:text-gold transition-colors">
-                  {genre}
-                </span>
+        {/* Pack Collection Grid */}
+        {packCollection && packCollection.length > 0 && (
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-16">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white border-l-4 border-gold pl-3">
+                📦 Pack Collection
+              </h2>
+              <Link href="/pack-collection" className="text-xs text-gold hover:underline font-semibold">
+                View All →
               </Link>
-            ))}
-          </div>
-        </section>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+              {packCollection.map((movie) => (
+                <Link key={movie.id} href={`/movies/${movie.slug}`} className="group">
+                  <div className="relative aspect-[2/3] rounded-xl overflow-hidden border border-border/40 bg-stone-900 hover:border-gold/60 transition-all duration-300 shadow-md hover:scale-[1.03]">
+                    <img
+                      src={movie.posterUrl || "/placeholder-poster.png"}
+                      alt={movie.title}
+                      className="w-full h-full object-cover group-hover:brightness-110 transition-all"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-2">
+                      <p className="text-[10px] sm:text-xs font-bold text-white line-clamp-2 leading-tight">{movie.title}</p>
+                      {movie.quality && <span className="text-[9px] text-gold/90 font-semibold">{movie.quality}</span>}
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Footer Ad Slot */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-8">
