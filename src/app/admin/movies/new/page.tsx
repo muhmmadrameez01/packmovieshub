@@ -61,8 +61,12 @@ export default function MovieFormPage() {
             setPosterUrl(existing.posterUrl || "");
             setBackdropUrl(existing.backdropUrl || "");
             setDownloadLinks(
-              existing.downloadLinks && existing.downloadLinks.length > 0 
-                ? existing.downloadLinks 
+              existing.downloadLinks && existing.downloadLinks.length > 0
+                ? existing.downloadLinks.map((link) => ({
+                    source: link.source,
+                    url: link.url,
+                    quality: link.quality ?? undefined,
+                  }))
                 : [{ source: "Google Drive", url: "" }]
             );
             setSelectedGenres(existing.genres.map((g: any) => g.id));

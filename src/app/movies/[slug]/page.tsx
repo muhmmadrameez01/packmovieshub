@@ -63,6 +63,8 @@ async function getMovieBySlug(slug: string) {
       quality: "4K UHD",
       subtitle: "English, Spanish, Hindi",
       fileSize: "2.4 GB",
+      status: "PUBLISHED",
+      publishDate: new Date("2024-03-01"),
       views: 12400,
       downloadsCount: 4320,
       country: { name: "United States", slug: "united-states" },
