@@ -68,11 +68,11 @@ export function Header() {
           <Link href="/movies" className="text-sm font-medium text-foreground/80 hover:text-gold transition-colors flex items-center gap-1.5">
             <Film className="w-4 h-4" /> Movies
           </Link>
-          <Link href="/pack-collection" className="text-sm font-medium text-foreground/80 hover:text-gold transition-colors flex items-center gap-1.5">
-            <FolderOpen className="w-4 h-4 text-gold/80" /> Pack Movies
-          </Link>
           <Link href="/tv-shows" className="text-sm font-medium text-foreground/80 hover:text-gold transition-colors flex items-center gap-1.5">
             <Tv className="w-4 h-4" /> TV Shows
+          </Link>
+          <Link href="/pack-collection" className="text-sm font-medium text-foreground/80 hover:text-gold transition-colors flex items-center gap-1.5">
+            <FolderOpen className="w-4 h-4 text-gold/80" /> Pack Movies
           </Link>
 
           {/* Categories Dropdown Menu */}
@@ -124,8 +124,7 @@ export function Header() {
             </button>
           </form>
 
-          {/* User Authenticated */}
-          {session ? (
+          {session && (
             <div className="flex items-center space-x-3">
               {isStaff && (
                 <Link href="/admin">
@@ -143,12 +142,6 @@ export function Header() {
                 <LogOut className="w-3.5 h-3.5" /> Logout
               </Button>
             </div>
-          ) : (
-            <Link href="/login">
-              <Button variant="primary" size="sm" className="gap-1">
-                <User className="w-3.5 h-3.5" /> Sign In
-              </Button>
-            </Link>
           )}
         </div>
 
@@ -196,13 +189,6 @@ export function Header() {
       {mobileMenuOpen && (
         <div className="md:hidden bg-background/95 border-b border-border backdrop-blur-lg absolute left-0 right-0 top-full px-4 py-6 flex flex-col space-y-4">
           <Link
-            href="/pack-collection"
-            className="text-lg font-medium border-b border-border/30 pb-2 flex items-center gap-2"
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            <FolderOpen className="w-5 h-5 text-gold/80" /> Pack Movies
-          </Link>
-          <Link
             href="/movies"
             className="text-lg font-medium border-b border-border/30 pb-2"
             onClick={() => setMobileMenuOpen(false)}
@@ -243,13 +229,20 @@ export function Header() {
             TV Shows
           </Link>
           <Link
+            href="/pack-collection"
+            className="text-lg font-medium border-b border-border/30 pb-2 flex items-center gap-2"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            <FolderOpen className="w-5 h-5 text-gold/80" /> Pack Movies
+          </Link>
+          <Link
             href="/blogs"
             className="text-lg font-medium border-b border-border/30 pb-2"
             onClick={() => setMobileMenuOpen(false)}
           >
             Blog
           </Link>
-          {session ? (
+          {session && (
             <div className="flex flex-col space-y-3 pt-2">
               {isStaff && (
                 <Link href="/admin" onClick={() => setMobileMenuOpen(false)}>
@@ -262,12 +255,6 @@ export function Header() {
                 Logout
               </Button>
             </div>
-          ) : (
-            <Link href="/login" onClick={() => setMobileMenuOpen(false)} className="pt-2">
-              <Button variant="primary" className="w-full justify-center">
-                Sign In
-              </Button>
-            </Link>
           )}
         </div>
       )}
