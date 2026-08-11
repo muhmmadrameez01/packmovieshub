@@ -87,7 +87,7 @@ export function MovieComments({ movieId, comments, session }: { movieId: string,
           <span className="font-bold text-stone-300 flex items-center gap-1.5">
             <User className="w-3.5 h-3.5 text-gold/80" /> {authorName}
           </span>
-          <span>{new Date(comment.createdAt).toLocaleDateString()}</span>
+          <span suppressHydrationWarning>{new Date(comment.createdAt).toLocaleDateString()}</span>
         </div>
         <p className="text-sm text-stone-300 font-light">{comment.content}</p>
         

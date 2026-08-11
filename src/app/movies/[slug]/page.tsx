@@ -207,7 +207,7 @@ export default async function MovieDetailsPage({ params }: MoviePageProps) {
             {/* Movie details list grid */}
             <div className="flex flex-col gap-2 bg-secondary/20 p-5 rounded-xl border border-border/40 backdrop-blur-md">
               <div className="space-y-2 text-sm">
-                <p><span className="text-muted-foreground font-medium">Released:</span> <span className="text-white font-semibold">{movie.releaseDate ? new Date(movie.releaseDate).toLocaleDateString() : "N/A"}</span></p>
+                <p><span className="text-muted-foreground font-medium">Released:</span> <span className="text-white font-semibold" suppressHydrationWarning>{movie.releaseDate ? new Date(movie.releaseDate).toLocaleDateString() : "N/A"}</span></p>
                 <p>
                   <span className="text-muted-foreground font-medium">Language:</span>{" "}
                   {movie.language ? (

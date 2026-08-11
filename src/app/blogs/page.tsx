@@ -85,7 +85,7 @@ export default async function BlogsPage() {
               <div className="flex-grow flex flex-col justify-between py-1 space-y-4">
                 <div className="space-y-2">
                   <div className="flex items-center space-x-3 text-[11px] text-muted-foreground">
-                    <span className="flex items-center gap-1">
+                    <span className="flex items-center gap-1" suppressHydrationWarning>
                       <Calendar className="w-3.5 h-3.5" />
                       {new Date(blog.publishDate).toLocaleDateString()}
                     </span>

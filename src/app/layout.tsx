@@ -17,11 +17,8 @@ export const metadata: Metadata = {
   title: "Pack Movies Hub - Premium Movie Portal",
   description: "Explore and download hundreds of thousands of movies, TV shows, and anime in ultimate quality.",
   icons: {
-    icon: [
-      { url: "/icon.png" },
-      { url: "/logo.png" },
-    ],
-    shortcut: "/icon.png",
+    icon: "/apple-icon.png",
+    shortcut: "/apple-icon.png",
     apple: "/apple-icon.png",
   },
 };
@@ -35,8 +32,9 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground transition-colors duration-300">
+      <body className="min-h-full flex flex-col bg-background text-foreground transition-colors duration-300" suppressHydrationWarning>
         <Providers>{children}</Providers>
       </body>
     </html>

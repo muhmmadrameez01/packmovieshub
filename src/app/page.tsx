@@ -138,7 +138,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                       {movie.title}
                     </h3>
                     {movie.releaseDate && (
-                      <span className="text-[10px] text-muted-foreground flex items-center gap-1 font-semibold">
+                      <span className="text-[10px] text-muted-foreground flex items-center gap-1 font-semibold" suppressHydrationWarning>
                         <Calendar className="w-3.5 h-3.5" />
                         {new Date(movie.releaseDate).getFullYear()}
                       </span>

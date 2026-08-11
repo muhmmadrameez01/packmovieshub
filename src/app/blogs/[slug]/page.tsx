@@ -151,7 +151,7 @@ export default async function BlogDetailsPage({ params }: BlogPageProps) {
 
               {/* Meta tags */}
               <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-                <span className="flex items-center gap-1">
+                <span className="flex items-center gap-1" suppressHydrationWarning>
                   <Calendar className="w-3.5 h-3.5" />
                   {new Date(blog.publishDate).toLocaleDateString()}
                 </span>
