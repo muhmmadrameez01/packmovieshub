@@ -75,29 +75,7 @@ export function Header() {
             <FolderOpen className="w-4 h-4 text-gold/80" /> Pack Movies
           </Link>
 
-          {/* Categories Dropdown Menu */}
-          <div
-            className="relative group cursor-pointer py-2 z-50"
-            onMouseEnter={() => setDropdownOpen(true)}
-            onMouseLeave={() => setDropdownOpen(false)}
-          >
-            <span className="text-sm font-medium text-foreground/80 hover:text-gold transition-colors flex items-center gap-1.5 select-none">
-              <FolderOpen className="w-4 h-4 text-gold/80" /> Categories <span className="text-[10px] text-muted transition-transform duration-200 group-hover:rotate-180">▼</span>
-            </span>
-            {dropdownOpen && categories.length > 0 && (
-              <div className="absolute top-full left-0 mt-1 w-56 bg-stone-950/95 border border-border/80 rounded-xl shadow-2xl backdrop-blur-md overflow-hidden py-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
-                {categories.map((cat) => (
-                  <Link
-                    key={cat.slug}
-                    href={`/movies?category=${cat.slug}`}
-                    className="block px-4 py-2 text-xs text-stone-300 hover:text-gold hover:bg-secondary/40 transition-colors"
-                  >
-                    {cat.name}
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
+
 
           <Link href="/blogs" className="text-sm font-medium text-foreground/80 hover:text-gold transition-colors flex items-center gap-1.5">
             <BookOpen className="w-4 h-4" /> Blog
@@ -196,30 +174,7 @@ export function Header() {
             Movies
           </Link>
           
-          {/* Mobile Categories Collapsible */}
-          <div className="border-b border-border/30 pb-2 space-y-2">
-            <button
-              onClick={() => setMobileCategoriesOpen(!mobileCategoriesOpen)}
-              className="text-lg font-medium w-full text-left flex justify-between items-center outline-none"
-            >
-              <span>Categories</span>
-              <span className={cn("text-xs transition-transform", mobileCategoriesOpen && "rotate-180")}>▼</span>
-            </button>
-            {mobileCategoriesOpen && (
-              <div className="pl-4 flex flex-col space-y-2 text-sm text-stone-400">
-                {categories.map((cat) => (
-                  <Link
-                    key={cat.slug}
-                    href={`/movies?category=${cat.slug}`}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="hover:text-gold transition-colors py-1 block"
-                  >
-                    {cat.name}
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
+
 
           <Link
             href="/tv-shows"

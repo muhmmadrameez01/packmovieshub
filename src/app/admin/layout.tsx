@@ -16,6 +16,7 @@ import {
   Tag,
   Users,
   Globe,
+  MessageSquare
 } from "lucide-react";
 
 interface AdminLayoutProps {
@@ -83,6 +84,14 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
               <span>Blogs & Articles</span>
             </Link>
 
+            <Link
+              href="/admin/comments"
+              className="flex items-center space-x-3 px-3 py-2 text-xs rounded-lg hover:bg-secondary/40 hover:text-gold transition-all"
+            >
+              <MessageSquare className="w-4 h-4 text-gold/80" />
+              <span>Comments</span>
+            </Link>
+
             {role !== "EDITOR" && (
               <>
                 <Link
@@ -101,13 +110,7 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
                   <span>Genres & Metas</span>
                 </Link>
 
-                <Link
-                  href="/admin/categories"
-                  className="flex items-center space-x-3 px-3 py-2 text-xs rounded-lg hover:bg-secondary/40 hover:text-gold transition-all"
-                >
-                  <FolderOpen className="w-4 h-4 text-gold/80" />
-                  <span>Movie Categories</span>
-                </Link>
+
 
                 <Link
                   href="/admin/languages"

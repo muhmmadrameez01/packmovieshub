@@ -13,7 +13,7 @@ async function getPackCollectionMovies() {
   try {
     const items = await db.movie.findMany({
       where: {
-        categories: { some: { slug: "pack-collection" } },
+        downloadLinks: { some: { isPack: true } },
         OR: [
           { status: "PUBLISHED" },
           { status: "SCHEDULED", publishDate: { lte: new Date() } }
@@ -39,7 +39,7 @@ export default async function PackCollectionPage() {
         {/* Page Title */}
         <div className="border-b border-border/40 pb-6 mb-8">
           <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight uppercase border-l-4 border-gold pl-3">
-            📦 Pack Collection
+            Pack Collection
           </h1>
           <p className="text-sm text-stone-400 mt-2 pl-4">
             Browse our specially curated full movie collections and packs.
@@ -64,7 +64,7 @@ export default async function PackCollectionPage() {
                       className="w-full h-full object-cover"
                       loading="lazy"
                     />
-                    
+
                     <div className="absolute top-2 left-2 z-10">
                       <Badge variant="gold" className="text-[9px] uppercase font-bold py-0.5 px-2">
                         {movie.quality}

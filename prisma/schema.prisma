@@ -315,8 +315,19 @@ model Comment {
   approved  Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Optional relations to User (for logged in users)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Guest details (for anonymous comments)
+  guestName String?
+  guestEmail String?
+
+  // Self relation for Nested Replies
+  parentId  String?
+  parent    Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   Comment[] @relation("CommentReplies")
   
   // Relations to either Movie or Blog (Nullable)
   movieId   String?

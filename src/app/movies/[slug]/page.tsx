@@ -13,7 +13,7 @@ import { createComment } from "@/actions/comments";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { MovieSchema, BreadcrumbsSchema } from "@/components/seo/JsonLd";
-
+import { MovieComments } from "@/components/shared/MovieComments";
 interface MoviePageProps {
   params: Promise<{
     slug: string;
@@ -155,19 +155,8 @@ export default async function MovieDetailsPage({ params }: MoviePageProps) {
         </div>
       )}
 
-      {/* Backdrop Background Hero */}
-      <div className="relative w-full h-[40vh] md:h-[50vh] overflow-hidden select-none">
-        <img
-          src={movie.backdropUrl || "/placeholder-backdrop.jpg"}
-          alt={movie.title}
-          className="absolute inset-0 w-full h-full object-cover object-top brightness-[0.3] blur-sm scale-105"
-          loading="eager"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
-      </div>
-
       {/* Main Details Info Block */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-32 md:-mt-48 relative z-10 pb-16 flex-grow">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 md:pt-40 relative z-10 pb-16 flex-grow">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           
           {/* Left Column: Poster display */}
@@ -206,32 +195,19 @@ export default async function MovieDetailsPage({ params }: MoviePageProps) {
                     <span className="font-bold text-white">{movie.imdbRating.toFixed(1)}/10</span>
                   </div>
                 )}
-                <Badge variant="gold" className="font-bold">{movie.quality}</Badge>
+                <Badge variant="gold" className="font-bold">{movie.quality?.replace(/fhd/i, '').trim()}</Badge>
                 {movie.runtime && (
                   <span className="flex items-center gap-1 text-stone-400">
                     <Clock className="w-4 h-4 text-gold/80" /> {movie.runtime} minutes
-                  </span>
-                )}
-                {movie.fileSize && (
-                  <span className="flex items-center gap-1 text-stone-400">
-                    <FileText className="w-4 h-4 text-gold/80" /> {movie.fileSize}
                   </span>
                 )}
               </div>
             </div>
 
             {/* Movie details list grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-secondary/20 p-5 rounded-xl border border-border/40 backdrop-blur-md">
+            <div className="flex flex-col gap-2 bg-secondary/20 p-5 rounded-xl border border-border/40 backdrop-blur-md">
               <div className="space-y-2 text-sm">
                 <p><span className="text-muted-foreground font-medium">Released:</span> <span className="text-white font-semibold">{movie.releaseDate ? new Date(movie.releaseDate).toLocaleDateString() : "N/A"}</span></p>
-                <p>
-                  <span className="text-muted-foreground font-medium">Country:</span>{" "}
-                  {movie.country ? (
-                    <Link href={`/countries/${movie.country.slug}`} className="text-gold hover:underline font-semibold">
-                      {movie.country.name}
-                    </Link>
-                  ) : "N/A"}
-                </p>
                 <p>
                   <span className="text-muted-foreground font-medium">Language:</span>{" "}
                   {movie.language ? (
@@ -240,49 +216,32 @@ export default async function MovieDetailsPage({ params }: MoviePageProps) {
                     </Link>
                   ) : "N/A"}
                 </p>
-              </div>
-              <div className="space-y-2 text-sm">
                 <p><span className="text-muted-foreground font-medium">Dubbed/Subbed:</span> <span className="text-white font-semibold">{movie.subtitle || "N/A"}</span></p>
-                <p>
-                  <span className="text-muted-foreground font-medium">Studio:</span>{" "}
-                  {movie.studio ? (
-                    <Link href={`/studios/${movie.studio.slug}`} className="text-gold hover:underline font-semibold">
-                      {movie.studio.name}
-                    </Link>
-                  ) : "N/A"}
-                </p>
-                <p>
-                  <span className="text-muted-foreground font-medium">Director:</span>{" "}
-                  {movie.directors && movie.directors.map((dir: any) => (
-                    <Link key={dir.slug} href={`/directors/${dir.slug}`} className="text-gold hover:underline mr-2 font-semibold">
-                      {dir.name}
-                    </Link>
-                  ))}
-                </p>
+                {movie.genres && movie.genres.length > 0 && (
+                  <div className="flex flex-col gap-1 items-start pt-1">
+                    <span className="text-muted-foreground font-medium">Genres:</span>
+                    <div className="flex flex-wrap gap-2">
+                      {movie.genres.map((genre: any) => (
+                        <Link key={genre.slug} href={`/genres/${genre.slug}`}>
+                          <Badge variant="outline" className="px-2 py-0.5 text-xs font-semibold hover:border-gold hover:text-gold transition-colors">
+                            {genre.name}
+                          </Badge>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
             {/* Description */}
-            <div className="space-y-2">
+            <div className="space-y-2 pt-4">
               <h2 className="text-lg font-bold text-white border-l-3 border-gold pl-2">Story Synopsis</h2>
-              <p className="text-sm sm:text-base text-stone-300 leading-relaxed font-light">
-                {movie.longDescription || movie.shortDescription}
-              </p>
+              <div 
+                className="text-sm sm:text-base text-stone-300 leading-relaxed font-light [&>p]:mb-4"
+                dangerouslySetInnerHTML={{ __html: movie.longDescription || movie.shortDescription || "" }}
+              />
             </div>
-
-            {/* Genres list */}
-            {movie.genres && movie.genres.length > 0 && (
-              <div className="flex flex-wrap gap-2 items-center">
-                <span className="text-xs text-muted-foreground font-bold uppercase tracking-wider mr-2">Genres:</span>
-                {movie.genres.map((genre: any) => (
-                  <Link key={genre.slug} href={`/genres/${genre.slug}`}>
-                    <Badge variant="outline" className="px-3 py-1 font-semibold hover:border-gold hover:text-gold transition-colors">
-                      {genre.name}
-                    </Badge>
-                  </Link>
-                ))}
-              </div>
-            )}
 
             {/* Actors Cast */}
             {movie.actors && movie.actors.length > 0 && (
@@ -335,95 +294,49 @@ export default async function MovieDetailsPage({ params }: MoviePageProps) {
         <hr className="border-border/30 my-12" />
 
         {/* Downloads section */}
-        <section id="downloads" className="space-y-6">
-          <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2 border-l-4 border-gold pl-3">
-            <Download className="w-5 h-5 text-gold" /> Secure Download Mirrors
-          </h2>
-          <p className="text-xs sm:text-sm text-muted-foreground">
-            We store only verified connection URLs. Choose from our fast server links below.
-          </p>
+        <section id="downloads" className="space-y-8 flex flex-col items-center text-center">
+          <div className="space-y-2">
+            <h2 className="text-2xl sm:text-3xl font-bold text-white flex items-center justify-center gap-2">
+              <Download className="w-6 h-6 text-gold" /> Download Links
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              We store only verified connection URLs. Choose from our fast server links below.
+            </p>
+          </div>
 
-          {/* Grouped download links */}
           {movie.downloadLinks && movie.downloadLinks.length > 0 ? (
-            <div className="space-y-8">
-              {/* Full Pack Downloads */}
-              {movie.downloadLinks.some((l: any) => l.isPack) && (
-                <div className="space-y-3">
-                  <h3 className="text-sm font-bold text-gold uppercase tracking-wider flex items-center gap-2">
-                    📦 Full Series / Season Pack Downloads
-                  </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {movie.downloadLinks
-                      .filter((link: any) => link.isPack)
-                      .map((link: any) => (
-                        <Card key={link.id} className="p-4 bg-gold/5 border-gold/20 hover:border-gold/50 hover:shadow-lg transition-all flex items-center justify-between">
-                          <div className="space-y-1">
-                            <h4 className="font-bold text-sm text-white flex items-center gap-1.5">
-                              <Globe className="w-4 h-4 text-gold" /> {link.source}
-                            </h4>
-                            <div className="flex items-center gap-1.5">
-                              <Badge variant="gold" className="text-[9px] font-extrabold uppercase px-1.5 py-0.5">
-                                Full Pack
-                              </Badge>
-                              {link.quality && (
-                                <Badge variant="secondary" className="text-[9px] px-1.5 py-0.5">
-                                  {link.quality}
-                                </Badge>
-                              )}
-                            </div>
-                          </div>
-                          <a
-                            href={link.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-block"
-                          >
-                            <Button variant="primary" size="sm" className="font-bold text-stone-900 text-xs shadow-md shadow-gold/10">
-                              Download Pack
-                            </Button>
-                          </a>
-                        </Card>
-                      ))}
+            <div className="w-full max-w-3xl space-y-4">
+              {movie.downloadLinks.map((link: any) => (
+                <Card key={link.id} className="p-6 bg-secondary/30 border-border/40 hover:border-gold/50 hover:shadow-lg transition-all flex flex-col items-center justify-center gap-5">
+                  <div className="space-y-3 text-center w-full">
+                    <h4 className="font-bold text-lg text-white flex items-center justify-center gap-2">
+                      <Globe className="w-6 h-6 text-gold" /> {link.source || "Download Link"}
+                    </h4>
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      {link.isPack && (
+                        <Badge variant="gold" className="text-xs font-extrabold uppercase px-3 py-1">
+                          Full Pack
+                        </Badge>
+                      )}
+                      {link.quality && (
+                        <Badge variant="secondary" className="text-xs px-3 py-1 font-medium">
+                          {link.quality}
+                        </Badge>
+                      )}
+                    </div>
                   </div>
-                </div>
-              )}
-
-              {/* Single / Individual Downloads */}
-              {movie.downloadLinks.some((l: any) => !l.isPack) && (
-                <div className="space-y-3 pt-4 border-t border-border/10">
-                  <h3 className="text-sm font-bold text-stone-300 uppercase tracking-wider flex items-center gap-2">
-                    📄 Single / Individual Episode Links
-                  </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {movie.downloadLinks
-                      .filter((link: any) => !link.isPack)
-                      .map((link: any) => (
-                        <Card key={link.id} className="p-4 bg-secondary/30 border-border/40 hover:border-gold/30 hover:shadow-md transition-all flex items-center justify-between">
-                          <div className="space-y-1">
-                            <h4 className="font-bold text-sm text-white flex items-center gap-1.5">
-                              <Globe className="w-4 h-4 text-gold/80" /> {link.source}
-                            </h4>
-                            {link.quality && (
-                              <Badge variant="secondary" className="text-[10px] scale-90 -translate-x-1">
-                                {link.quality}
-                              </Badge>
-                            )}
-                          </div>
-                          <a
-                            href={link.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-block"
-                          >
-                            <Button variant="primary" size="sm" className="font-bold text-stone-900 text-xs">
-                              Download Link
-                            </Button>
-                          </a>
-                        </Card>
-                      ))}
-                  </div>
-                </div>
-              )}
+                  <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block w-full"
+                  >
+                    <Button variant="primary" className="w-full font-bold text-stone-900 text-base py-6 shadow-md shadow-gold/20">
+                      Download {link.isPack ? "Pack" : "Link"}
+                    </Button>
+                  </a>
+                </Card>
+              ))}
             </div>
           ) : (
             <p className="text-sm text-stone-400">No download links available for this entry.</p>
@@ -434,60 +347,7 @@ export default async function MovieDetailsPage({ params }: MoviePageProps) {
         <hr className="border-border/30 my-12" />
 
         {/* Comments Panel */}
-        <section className="space-y-8 max-w-4xl">
-          <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2 border-l-4 border-gold pl-3">
-            <MessageSquare className="w-5 h-5 text-gold" /> Discussions & Feedback ({movie.comments?.length || 0})
-          </h2>
-
-          {/* Comment submission form */}
-          {session ? (
-            <form action={async (formData: FormData) => {
-              "use server";
-              const content = formData.get("commentContent") as string;
-              if (content) {
-                await createComment({
-                  content,
-                  movieId: movie.id,
-                });
-              }
-            }} className="space-y-3 bg-secondary/10 p-5 rounded-xl border border-border/40">
-              <h4 className="text-sm font-bold text-white">Join the conversation:</h4>
-              <textarea
-                name="commentContent"
-                required
-                rows={3}
-                placeholder="Write your feedback..."
-                className="w-full bg-input border border-border rounded-lg p-3 text-sm focus:outline-none focus:border-gold placeholder:text-muted"
-              />
-              <Button type="submit" variant="primary" size="sm" className="font-bold text-stone-900">
-                Post Comment
-              </Button>
-            </form>
-          ) : (
-            <div className="bg-secondary/15 p-4 border border-border/30 rounded-lg text-xs text-center text-stone-400">
-              Please <Link href="/login" className="text-gold hover:underline font-bold">Sign In</Link> to join the movie discussions.
-            </div>
-          )}
-
-          {/* Comments List */}
-          <div className="space-y-4">
-            {movie.comments && movie.comments.length > 0 ? (
-              movie.comments.map((comment: any) => (
-                <div key={comment.id} className="p-4 bg-secondary/15 rounded-xl border border-border/20 space-y-2">
-                  <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span className="font-bold text-stone-300 flex items-center gap-1.5">
-                      <User className="w-3.5 h-3.5 text-gold/80" /> {comment.user.name || "Anonymous"}
-                    </span>
-                    <span>{new Date(comment.createdAt).toLocaleDateString()}</span>
-                  </div>
-                  <p className="text-sm text-stone-300 font-light">{comment.content}</p>
-                </div>
-              ))
-            ) : (
-              <p className="text-xs text-stone-500">No discussions yet. Be the first to share your thoughts!</p>
-            )}
-          </div>
-        </section>
+        <MovieComments movieId={movie.id} comments={movie.comments || []} session={session} />
 
       </main>
 

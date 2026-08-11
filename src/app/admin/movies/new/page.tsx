@@ -216,10 +216,7 @@ export default function MovieFormPage() {
                 <ImageUpload value={posterUrl} onChange={setPosterUrl} label="Poster" folder="posters" />
                 <input type="hidden" name="posterUrl" value={posterUrl} />
               </div>
-              <div className="space-y-1">
-                <ImageUpload value={backdropUrl} onChange={setBackdropUrl} label="Backdrop" folder="backdrops" />
-                <input type="hidden" name="backdropUrl" value={backdropUrl} />
-              </div>
+
               <div className="space-y-1">
                 <label className="text-[11px] font-bold text-stone-300">Trailer URL</label>
                 <Input name="trailerUrl" placeholder="https://youtube.com/watch?v=..." defaultValue={movie?.trailerUrl || ""} />
@@ -244,10 +241,7 @@ export default function MovieFormPage() {
                 <label className="text-[11px] font-bold text-stone-300">Dubbed/Subtitles text</label>
                 <Input name="subtitle" placeholder="e.g. English, Spanish" defaultValue={movie?.subtitle || ""} />
               </div>
-              <div className="space-y-1">
-                <label className="text-[11px] font-bold text-stone-300">File Download Size</label>
-                <Input name="fileSize" placeholder="e.g. 2.4 GB" defaultValue={movie?.fileSize || ""} />
-              </div>
+
             </div>
 
             <div className="space-y-1">
@@ -393,12 +387,12 @@ export default function MovieFormPage() {
               <h4 className="text-[11px] font-bold text-stone-300 uppercase tracking-wider">Default Quality Tag</h4>
               <select
                 name="quality"
-                defaultValue={movie?.quality || "1080p FHD"}
+                defaultValue={movie?.quality || "1080p"}
                 className="w-full bg-secondary border border-border rounded-md p-2.5 text-xs text-foreground focus:outline-none focus:border-gold"
               >
                 <option value="4K UHD">4K UHD</option>
-                <option value="1080p FHD">1080p FHD</option>
-                <option value="720p HD">720p HD</option>
+                <option value="1080p">1080p</option>
+                <option value="720p">720p</option>
                 <option value="CAMRip">CAMRip</option>
               </select>
             </div>
@@ -420,34 +414,7 @@ export default function MovieFormPage() {
               </select>
             </div>
 
-            {/* Dynamic Categories Checklist */}
-            <div className="space-y-2">
-              <h4 className="text-[11px] font-bold text-stone-300 uppercase tracking-wider flex items-center gap-1.5">
-                <FolderOpen className="w-3.5 h-3.5 text-gold/80" /> Movie Categories
-              </h4>
-              <div className="grid grid-cols-1 gap-2 bg-secondary/20 border border-border/30 rounded-lg p-3 max-h-40 overflow-y-auto">
-                {availableCategories.map((cat) => (
-                  <label key={cat.id} className="flex items-center space-x-2 text-xs text-stone-300 cursor-pointer hover:text-white transition-colors">
-                    <input
-                      type="checkbox"
-                      checked={selectedCategories.includes(cat.id)}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setSelectedCategories([...selectedCategories, cat.id]);
-                        } else {
-                          setSelectedCategories(selectedCategories.filter(id => id !== cat.id));
-                        }
-                      }}
-                      className="rounded text-gold focus:ring-gold"
-                    />
-                    <span>{cat.name}</span>
-                  </label>
-                ))}
-                {availableCategories.length === 0 && (
-                  <div className="text-[10px] text-muted-foreground py-2 text-center">No categories found.</div>
-                )}
-              </div>
-            </div>
+
 
             {/* Dynamic Genres Checklist */}
             <div className="space-y-2">
