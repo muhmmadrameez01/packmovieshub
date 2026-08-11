@@ -14,7 +14,7 @@ export function MovieComments({ movieId, comments, session }: { movieId: string,
   const rootComments = comments.filter((c) => !c.parentId);
   const getReplies = (parentId: string) => comments.filter((c) => c.parentId === parentId);
 
-  const CommentForm = ({ parentId = null, onCancel = null }: { parentId?: string | null, onCancel?: () => void }) => {
+  const CommentForm = ({ parentId = null, onCancel }: { parentId?: string | null; onCancel?: () => void }) => {
     return (
       <form
         action={async (formData) => {
