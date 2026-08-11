@@ -37,7 +37,7 @@ async function runMigration() {
     const [mysqlWriters] = await mysqlConn.query("SELECT * FROM Writer");
     const [mysqlMovies] = await mysqlConn.query("SELECT * FROM Movie");
     const [mysqlLinks] = await mysqlConn.query("SELECT * FROM DownloadLink");
-    
+
     // Many to Many links
     const [mysqlMovieGenres] = await mysqlConn.query("SELECT * FROM _MovieGenres");
     const [mysqlMovieCategories] = await mysqlConn.query("SELECT * FROM _MovieCategories");
@@ -73,7 +73,7 @@ async function runMigration() {
     await prisma.director.deleteMany();
     await prisma.writer.deleteMany();
     await prisma.seoSetting.deleteMany();
-    
+
     const userEmails = mysqlUsers.map(u => u.email.toLowerCase());
     await prisma.user.deleteMany({
       where: {

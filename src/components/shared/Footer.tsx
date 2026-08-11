@@ -25,7 +25,7 @@ export function Footer() {
           {/* Brand Info */}
           <div className="space-y-4">
             <Link href="/" className="flex items-center space-x-2 select-none">
-              <div className="relative h-14 w-44 flex items-center">
+              <div className="relative h-14 w-48 flex items-center">
                 <Image
                   src="/logo.png"
                   alt="Pack Movies Hub Logo"

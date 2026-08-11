@@ -16,6 +16,14 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Pack Movies Hub - Premium Movie Portal",
   description: "Explore and download hundreds of thousands of movies, TV shows, and anime in ultimate quality.",
+  icons: {
+    icon: [
+      { url: "/icon.png" },
+      { url: "/logo.png" },
+    ],
+    shortcut: "/icon.png",
+    apple: "/apple-icon.png",
+  },
 };
 
 export default function RootLayout({

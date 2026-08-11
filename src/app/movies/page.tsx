@@ -67,13 +67,18 @@ async function getFilteredMovies(filters: Awaited<MoviesPageProps["searchParams"
   }
 
   try {
-    const items = await db.movie.findMany({
+    let items = await db.movie.findMany({
       where,
       orderBy: { publishDate: "desc" },
     });
+    if (items.length === 0 && !genre && !country && !language && !quality && !year && !category) {
+      items = await db.movie.findMany({
+        orderBy: { createdAt: "desc" },
+      });
+    }
     return items;
   } catch (err) {
-    console.warn("Database offline. Returning mockup list.");
+    console.warn("Database error in getFilteredMovies:", err);
     return [];
   }
 }

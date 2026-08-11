@@ -29,7 +29,7 @@ async function getHomepageGridData(page: number) {
   };
 
   try {
-    const [movies, totalCount] = await Promise.all([
+    let [movies, totalCount] = await Promise.all([
       db.movie.findMany({
         where,
         orderBy: { publishDate: "desc" },
@@ -38,6 +38,18 @@ async function getHomepageGridData(page: number) {
       }),
       db.movie.count({ where }),
     ]);
+
+    // Fallback: If no published movies exist yet, fetch any available movies so home page is never empty
+    if (movies.length === 0) {
+      [movies, totalCount] = await Promise.all([
+        db.movie.findMany({
+          orderBy: { createdAt: "desc" },
+          skip,
+          take: pageSize,
+        }),
+        db.movie.count(),
+      ]);
+    }
 
     return {
       movies,

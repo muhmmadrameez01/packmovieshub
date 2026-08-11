@@ -117,7 +117,7 @@ export default function MovieFormPage() {
     const data = {
       title: formData.get("title") as string,
       slug: formData.get("slug") as string,
-      shortDescription: formData.get("shortDescription") as string,
+      shortDescription: (formData.get("title") as string) || "",
       longDescription: longDescription,
       posterUrl: posterUrl,
       backdropUrl: backdropUrl,
@@ -242,18 +242,6 @@ export default function MovieFormPage() {
                 <Input name="subtitle" placeholder="e.g. English, Spanish" defaultValue={movie?.subtitle || ""} />
               </div>
 
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[11px] font-bold text-stone-300">Short Description</label>
-              <textarea
-                name="shortDescription"
-                required
-                maxLength={500}
-                placeholder="Brief summary of the movie..."
-                defaultValue={movie?.shortDescription || ""}
-                className="w-full bg-input border border-border rounded-lg p-2.5 text-xs text-foreground focus:outline-none focus:border-gold placeholder:text-muted resize-none"
-              />
             </div>
 
             <div className="space-y-2">

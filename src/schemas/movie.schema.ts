@@ -26,7 +26,7 @@ export const seoSettingSchema = z.object({
 export const movieFormSchema = z.object({
   title: z.string().min(1, "Title is required"),
   slug: z.string().min(1, "Slug is required"),
-  shortDescription: z.string().max(500, "Short description must be under 500 characters"),
+  shortDescription: z.string().max(500, "Short description must be under 500 characters").optional().default(""),
   longDescription: z.string().min(1, "Long description is required"),
   posterUrl: z.string().min(1, "Poster URL is required"),
   backdropUrl: z.string().min(1, "Backdrop URL is required"),

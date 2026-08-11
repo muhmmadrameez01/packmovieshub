@@ -52,7 +52,7 @@ export function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         {/* Logo */}
         <Link href="/" className="flex items-center space-x-2 group select-none">
-          <div className="relative h-16 w-52 flex items-center">
+          <div className="relative h-14 w-56 flex items-center">
             <Image
               src="/logo.png"
               alt="Pack Movies Hub Logo"
