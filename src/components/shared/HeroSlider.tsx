@@ -13,7 +13,8 @@ interface HeroMovie {
   id: string;
   title: string;
   slug: string;
-  backdropUrl: string;
+  backdropUrl?: string | null;
+  posterUrl?: string | null;
   shortDescription: string;
   imdbRating?: number | null;
   quality?: string;
@@ -62,7 +63,7 @@ export function HeroSlider({ movies }: HeroSliderProps) {
           className="absolute inset-0 w-full h-full"
         >
           <Image
-            src={current.backdropUrl || "/placeholder-backdrop.jpg"}
+            src={current.backdropUrl || current.posterUrl || "/placeholder-backdrop.jpg"}
             alt={current.title}
             fill
             className="object-cover object-top brightness-[0.45] saturate-125"

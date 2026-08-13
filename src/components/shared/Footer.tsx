@@ -30,6 +30,7 @@ export function Footer() {
                   src="/logo.png"
                   alt="Pack Movies Hub Logo"
                   fill
+                  sizes="(max-width: 768px) 180px, 192px"
                   className="object-contain"
                   priority
                 />

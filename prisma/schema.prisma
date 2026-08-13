@@ -100,7 +100,7 @@ model Movie {
   shortDescription  String       @db.VarChar(500)
   longDescription   String       @db.Text
   posterUrl         String
-  backdropUrl       String
+  backdropUrl       String?      @default("")
   trailerUrl        String?
   releaseDate       DateTime?
   runtime           Int?         // in minutes

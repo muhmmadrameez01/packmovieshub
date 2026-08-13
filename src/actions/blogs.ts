@@ -17,7 +17,16 @@ async function checkAdminOrEditor() {
 
 export async function createBlog(rawInput: any) {
   const user = await checkAdminOrEditor();
-  const parsed = blogFormSchema.parse(rawInput);
+  let parsed: any;
+  try {
+    parsed = blogFormSchema.parse(rawInput);
+  } catch (err: any) {
+    if (err?.errors?.[0]) {
+      const issue = err.errors[0];
+      throw new Error(`Validation Error: ${issue.path.join(".")} - ${issue.message}`);
+    }
+    throw err;
+  }
 
   const { categoryIds, tagIds, seoSetting, ...blogData } = parsed;
 
@@ -40,10 +49,10 @@ export async function createBlog(rawInput: any) {
       authorId: dbUserId,
       seoSettingId: createdSeoId || null,
       categories: {
-        connect: categoryIds.map((id) => ({ id })),
+        connect: categoryIds.map((id: string) => ({ id })),
       },
       tags: {
-        connect: tagIds.map((id) => ({ id })),
+        connect: tagIds.map((id: string) => ({ id })),
       },
     },
   });
@@ -60,7 +69,16 @@ export async function createBlog(rawInput: any) {
 
 export async function updateBlog(id: string, rawInput: any) {
   const user = await checkAdminOrEditor();
-  const parsed = blogFormSchema.parse(rawInput);
+  let parsed: any;
+  try {
+    parsed = blogFormSchema.parse(rawInput);
+  } catch (err: any) {
+    if (err?.errors?.[0]) {
+      const issue = err.errors[0];
+      throw new Error(`Validation Error: ${issue.path.join(".")} - ${issue.message}`);
+    }
+    throw err;
+  }
 
   const { categoryIds, tagIds, seoSetting, ...blogData } = parsed;
 
@@ -94,11 +112,11 @@ export async function updateBlog(id: string, rawInput: any) {
       seoSettingId: seoId || null,
       categories: {
         set: [],
-        connect: categoryIds.map((id) => ({ id })),
+        connect: categoryIds.map((id: string) => ({ id })),
       },
       tags: {
         set: [],
-        connect: tagIds.map((id) => ({ id })),
+        connect: tagIds.map((id: string) => ({ id })),
       },
     },
   });

@@ -29,11 +29,17 @@ export const movieFormSchema = z.object({
   shortDescription: z.string().max(500, "Short description must be under 500 characters").optional().default(""),
   longDescription: z.string().min(1, "Long description is required"),
   posterUrl: z.string().min(1, "Poster URL is required"),
-  backdropUrl: z.string().min(1, "Backdrop URL is required"),
   trailerUrl: z.string().optional().nullable(),
   releaseDate: z.string().optional().nullable().transform((val) => val ? new Date(val) : null),
   runtime: z.coerce.number().int().positive("Runtime must be a positive integer").optional().nullable(),
-  imdbRating: z.coerce.number().min(0).max(10).optional().nullable(),
+  imdbRating: z.preprocess((val) => {
+    if (val === "" || val === null || val === undefined) return null;
+    const num = Number(val);
+    if (isNaN(num)) return null;
+    if (num > 10 && num <= 100) return Number((num / 10).toFixed(1));
+    if (num > 100) return 10;
+    return num;
+  }, z.number().min(0, "IMDb rating must be between 0 and 10").max(10, "IMDb rating must be between 0 and 10").optional().nullable()),
   quality: z.string().min(1, "Quality is required"),
   subtitle: z.string().optional().nullable(),
   fileSize: z.string().optional().nullable(),

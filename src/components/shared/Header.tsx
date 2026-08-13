@@ -57,6 +57,7 @@ export function Header() {
               src="/logo.png"
               alt="Pack Movies Hub Logo"
               fill
+              sizes="(max-width: 768px) 200px, 224px"
               className="object-contain"
               priority
             />

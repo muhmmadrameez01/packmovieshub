@@ -23,8 +23,8 @@ export async function GET() {
       <image:title>${movie.title} Poster</image:title>
     </image:image>
     <image:image>
-      <image:loc>${movie.backdropUrl}</image:loc>
-      <image:title>${movie.title} Backdrop</image:title>
+      <image:loc>${movie.backdropUrl || movie.posterUrl}</image:loc>
+      <image:title>${movie.title} Image</image:title>
     </image:image>
   </url>`;
     });

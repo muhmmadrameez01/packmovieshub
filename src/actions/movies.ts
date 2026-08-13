@@ -23,9 +23,24 @@ async function checkAdmin() {
   return session.user;
 }
 
+function formatZodError(err: any): Error {
+  const issues = err?.issues || err?.errors;
+  if (Array.isArray(issues) && issues.length > 0) {
+    const issue = issues[0];
+    const fieldName = issue.path && issue.path.length > 0 ? issue.path.join(".") : "Field";
+    return new Error(`${fieldName}: ${issue.message}`);
+  }
+  return err instanceof Error ? err : new Error(String(err));
+}
+
 export async function createMovie(rawInput: any) {
   const user = await checkAdminOrEditor();
-  const parsed = movieFormSchema.parse(rawInput);
+  let parsed: any;
+  try {
+    parsed = movieFormSchema.parse(rawInput);
+  } catch (err: any) {
+    throw formatZodError(err);
+  }
 
   // Build the data object
   const {
@@ -54,24 +69,25 @@ export async function createMovie(rawInput: any) {
   const movie = await db.movie.create({
     data: {
       ...movieData,
+      backdropUrl: movieData.posterUrl,
       countryId: countryId || null,
       languageId: languageId || null,
       studioId: studioId || null,
       seoSettingId: createdSeoId || null,
       genres: {
-        connect: genreIds.map((id) => ({ id })),
+        connect: genreIds.map((id: string) => ({ id })),
       },
       categories: {
-        connect: categoryIds.map((id) => ({ id })),
+        connect: categoryIds.map((id: string) => ({ id })),
       },
       actors: {
-        connect: actorIds.map((id) => ({ id })),
+        connect: actorIds.map((id: string) => ({ id })),
       },
       directors: {
-        connect: directorIds.map((id) => ({ id })),
+        connect: directorIds.map((id: string) => ({ id })),
       },
       writers: {
-        connect: writerIds.map((id) => ({ id })),
+        connect: writerIds.map((id: string) => ({ id })),
       },
       downloadLinks: {
         create: downloadLinks,
@@ -93,7 +109,12 @@ export async function createMovie(rawInput: any) {
 
 export async function updateMovie(id: string, rawInput: any) {
   const user = await checkAdmin();
-  const parsed = movieFormSchema.parse(rawInput);
+  let parsed: any;
+  try {
+    parsed = movieFormSchema.parse(rawInput);
+  } catch (err: any) {
+    throw formatZodError(err);
+  }
 
   const {
     genreIds,
@@ -144,29 +165,30 @@ export async function updateMovie(id: string, rawInput: any) {
     where: { id },
     data: {
       ...movieData,
+      backdropUrl: movieData.posterUrl,
       countryId: countryId || null,
       languageId: languageId || null,
       studioId: studioId || null,
       seoSettingId: seoId || null,
       genres: {
         set: [],
-        connect: genreIds.map((id) => ({ id })),
+        connect: genreIds.map((id: string) => ({ id })),
       },
       categories: {
         set: [],
-        connect: categoryIds.map((id) => ({ id })),
+        connect: categoryIds.map((id: string) => ({ id })),
       },
       actors: {
         set: [],
-        connect: actorIds.map((id) => ({ id })),
+        connect: actorIds.map((id: string) => ({ id })),
       },
       directors: {
         set: [],
-        connect: directorIds.map((id) => ({ id })),
+        connect: directorIds.map((id: string) => ({ id })),
       },
       writers: {
         set: [],
-        connect: writerIds.map((id) => ({ id })),
+        connect: writerIds.map((id: string) => ({ id })),
       },
       downloadLinks: {
         create: downloadLinks,

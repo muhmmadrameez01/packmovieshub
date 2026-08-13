@@ -29,7 +29,6 @@ export default function MovieFormPage() {
   const editId = searchParams.get("id");
   
   const [posterUrl, setPosterUrl] = React.useState("");
-  const [backdropUrl, setBackdropUrl] = React.useState("");
   const [downloadLinks, setDownloadLinks] = React.useState<{ source: string; url: string; quality?: string; isPack?: boolean }[]>([
     { source: "Google Drive", url: "", isPack: false },
   ]);
@@ -59,7 +58,6 @@ export default function MovieFormPage() {
           if (existing) {
             setMovie(existing);
             setPosterUrl(existing.posterUrl || "");
-            setBackdropUrl(existing.backdropUrl || "");
             setDownloadLinks(
               existing.downloadLinks && existing.downloadLinks.length > 0
                 ? existing.downloadLinks.map((link) => ({
@@ -120,7 +118,6 @@ export default function MovieFormPage() {
       shortDescription: (formData.get("title") as string) || "",
       longDescription: longDescription,
       posterUrl: posterUrl,
-      backdropUrl: backdropUrl,
       trailerUrl: formData.get("trailerUrl") as string || null,
       releaseDate: formData.get("releaseDate") as string || null,
       runtime: Number(formData.get("runtime")) || null,
@@ -143,7 +140,7 @@ export default function MovieFormPage() {
       downloadLinks: cleanDownloadLinks,
       seoSetting: {
         seoTitle: `${formData.get("title")} Download - Pack Movies Hub`,
-        seoDescription: formData.get("shortDescription") as string,
+        seoDescription: (formData.get("title") as string) || "",
       },
     };
 
@@ -155,8 +152,20 @@ export default function MovieFormPage() {
       }
       router.push("/admin/movies");
       router.refresh();
-    } catch (err) {
-      alert("Submission error: Make sure all database adapters and schema parameters match.");
+    } catch (err: any) {
+      console.error("Submission error:", err);
+      let errMsg = err?.message || "An unknown error occurred during submission.";
+      try {
+        if (typeof errMsg === "string" && (errMsg.startsWith("[") || errMsg.startsWith("{"))) {
+          const parsed = JSON.parse(errMsg);
+          const first = Array.isArray(parsed) ? parsed[0] : parsed;
+          if (first && first.message) {
+            const field = first.path ? first.path.join(".") : "Field";
+            errMsg = `${field}: ${first.message}`;
+          }
+        }
+      } catch (e) {}
+      alert(`Submission Error: ${errMsg}`);
     }
   };
 
@@ -222,7 +231,9 @@ export default function MovieFormPage() {
                 <Input name="trailerUrl" placeholder="https://youtube.com/watch?v=..." defaultValue={movie?.trailerUrl || ""} />
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] font-bold text-stone-300">Release Date</label>
+                <label className="text-[11px] font-bold text-stone-300 flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-gold" /> Release Date
+                </label>
                 <Input 
                   name="releaseDate" 
                   type="date" 
@@ -350,7 +361,7 @@ export default function MovieFormPage() {
             {/* Publish/Schedule Date & Time */}
             <div className="space-y-2">
               <h4 className="text-[11px] font-bold text-stone-300 uppercase tracking-wider flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-gold/80" /> Publish/Schedule Date
+                <Calendar className="w-3.5 h-3.5 text-gold" /> Publish/Schedule Date
               </h4>
               <Input
                 name="publishDate"

@@ -93,8 +93,10 @@ export default function BlogFormPage() {
       }
       router.push("/admin/blogs");
       router.refresh();
-    } catch (err) {
-      alert("Submission error: Verify database connection credentials and schema parameters.");
+    } catch (err: any) {
+      console.error("Submission error:", err);
+      const errMsg = err?.message || "An unknown error occurred during submission.";
+      alert(`Submission Error: ${errMsg}`);
     }
   };
 
@@ -224,7 +226,7 @@ export default function BlogFormPage() {
             {/* Schedule Date */}
             <div className="space-y-2">
               <h4 className="text-[11px] font-bold text-stone-300 uppercase tracking-wider flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-gold/80" /> Publish / Schedule Date
+                <Calendar className="w-3.5 h-3.5 text-gold" /> Publish / Schedule Date
               </h4>
               <Input 
                 name="publishDate" 
