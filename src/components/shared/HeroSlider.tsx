@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { motion, AnimatePresence } from "framer-motion";
 import { getOptimizedImageUrl } from "@/lib/images";
+import { cn } from "@/utils/cn";
 
 interface HeroMovie {
   id: string;
