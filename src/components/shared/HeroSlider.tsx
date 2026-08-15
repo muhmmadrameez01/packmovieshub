@@ -7,7 +7,7 @@ import { Star, Play, Download, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { motion, AnimatePresence } from "framer-motion";
-import { cn } from "@/utils/cn";
+import { getOptimizedImageUrl } from "@/lib/images";
 
 interface HeroMovie {
   id: string;
@@ -63,9 +63,10 @@ export function HeroSlider({ movies }: HeroSliderProps) {
           className="absolute inset-0 w-full h-full"
         >
           <Image
-            src={current.backdropUrl || current.posterUrl || "/placeholder-backdrop.jpg"}
+            src={getOptimizedImageUrl(current.backdropUrl || current.posterUrl)}
             alt={current.title}
             fill
+            quality={90}
             className="object-cover object-top brightness-[0.45] saturate-125"
             priority
           />

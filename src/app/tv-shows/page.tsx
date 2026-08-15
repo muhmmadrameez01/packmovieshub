@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 import Image from "next/image";
 import Link from "next/link";
 import { Tv, Star, Calendar, Filter, X } from "lucide-react";
+import { getOptimizedImageUrl } from "@/lib/images";
 
 export const dynamic = "force-dynamic";
 
@@ -235,10 +236,11 @@ export default async function TvShowsPage({ searchParams }: TvShowsPageProps) {
                     <Card className="p-0 bg-transparent border-0 overflow-hidden relative space-y-2">
                       <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-border/60 bg-stone-900 group-hover:border-gold/50 group-hover:scale-[1.02] transition-all duration-300">
                         <Image
-                          src={show.posterUrl}
+                          src={getOptimizedImageUrl(show.posterUrl)}
                           alt={show.title}
                           fill
                           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                          quality={90}
                           className="object-cover"
                         />
                         

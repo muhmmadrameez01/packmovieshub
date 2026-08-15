@@ -14,6 +14,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { MovieSchema, BreadcrumbsSchema } from "@/components/seo/JsonLd";
 import { MovieComments } from "@/components/shared/MovieComments";
+import { getOptimizedImageUrl } from "@/lib/images";
 interface MoviePageProps {
   params: Promise<{
     slug: string;
@@ -163,7 +164,7 @@ export default async function MovieDetailsPage({ params }: MoviePageProps) {
           <div className="col-span-1 space-y-4">
             <div className="relative aspect-[2/3] rounded-2xl overflow-hidden border border-border/80 shadow-2xl bg-stone-900 glow-gold">
                 <img
-                  src={movie.posterUrl || "/placeholder-poster.png"}
+                  src={getOptimizedImageUrl(movie.posterUrl)}
                   alt={movie.title}
                   className="w-full h-full object-cover"
                   loading="eager"
@@ -319,7 +320,7 @@ export default async function MovieDetailsPage({ params }: MoviePageProps) {
                         </Badge>
                       )}
                       {link.quality && (
-                        <Badge variant="secondary" className="text-xs px-3 py-1 font-medium">
+                        <Badge variant="gold" className="text-xs font-extrabold uppercase px-3 py-1">
                           {link.quality}
                         </Badge>
                       )}

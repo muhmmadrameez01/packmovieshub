@@ -8,6 +8,7 @@ import { AdSlot } from "@/components/shared/AdSlot";
 import { AdPosition, MovieStatus } from "@prisma/client";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { getOptimizedImageUrl } from "@/lib/images";
 
 export const dynamic = "force-dynamic";
 
@@ -113,7 +114,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 <Card className="p-0 bg-transparent border-0 overflow-hidden relative space-y-2">
                   <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-border/60 bg-stone-900 group-hover:border-gold/50 group-hover:scale-[1.02] transition-all duration-300">
                     <img
-                      src={movie.posterUrl}
+                      src={getOptimizedImageUrl(movie.posterUrl)}
                       alt={movie.title}
                       className="w-full h-full object-cover"
                       loading="lazy"

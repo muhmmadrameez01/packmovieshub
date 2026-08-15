@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Star, Download } from "lucide-react";
+import { getOptimizedImageUrl } from "@/lib/images";
 import { Badge } from "@/components/ui/Badge";
 import { motion } from "framer-motion";
 
@@ -32,10 +33,11 @@ export function MovieCard({ title, slug, posterUrl, imdbRating, quality, release
       <Link href={`/movies/${slug}`}>
         <div className="relative aspect-[2/3] w-full overflow-hidden bg-stone-900">
           <Image
-            src={posterUrl || "/placeholder-poster.png"}
+            src={getOptimizedImageUrl(posterUrl)}
             alt={title}
             fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            quality={90}
             className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
             priority={false}
           />
