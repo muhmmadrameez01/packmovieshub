@@ -2,7 +2,8 @@ import { MetadataRoute } from "next";
 import { db } from "@/lib/db";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXTAUTH_URL || "https://packmovieshub.com";
+  const rawBaseUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || "https://packmovieshub.watch";
+  const baseUrl = rawBaseUrl.replace(/\/+$/, "");
 
   // Static routes
   const routes = ["", "/movies", "/tv-shows", "/blogs", "/search"].map((route) => ({
