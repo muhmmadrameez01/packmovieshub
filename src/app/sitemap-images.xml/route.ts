@@ -1,6 +1,16 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 
+function escapeXml(str: string | null | undefined): string {
+  if (!str) return "";
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
 export async function GET() {
   const rawBaseUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || "https://packmovieshub.watch";
   const baseUrl = rawBaseUrl.replace(/\/+$/, "");
@@ -16,16 +26,21 @@ export async function GET() {
     });
 
     movies.forEach((movie) => {
+      const loc = `${baseUrl}/movies/${movie.slug}`;
+      const poster = escapeXml(movie.posterUrl);
+      const backdrop = escapeXml(movie.backdropUrl || movie.posterUrl);
+      const title = escapeXml(movie.title);
+
       xml += `
   <url>
-    <loc>${baseUrl}/movies/${movie.slug}</loc>
+    <loc>${loc}</loc>
     <image:image>
-      <image:loc>${movie.posterUrl}</image:loc>
-      <image:title>${movie.title} Poster</image:title>
+      <image:loc>${poster}</image:loc>
+      <image:title>${title} Poster</image:title>
     </image:image>
     <image:image>
-      <image:loc>${movie.backdropUrl || movie.posterUrl}</image:loc>
-      <image:title>${movie.title} Image</image:title>
+      <image:loc>${backdrop}</image:loc>
+      <image:title>${title} Image</image:title>
     </image:image>
   </url>`;
     });

@@ -12,6 +12,8 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { BlogPostingSchema, BreadcrumbsSchema } from "@/components/seo/JsonLd";
 
+import type { Metadata } from "next";
+
 interface BlogPageProps {
   params: Promise<{
     slug: string;
@@ -19,6 +21,44 @@ interface BlogPageProps {
 }
 
 export const revalidate = 600; // Revalidate blog post every 10 minutes
+
+export async function generateMetadata({ params }: BlogPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const blog = await getBlogBySlug(slug);
+
+  if (!blog) {
+    return {
+      title: "Article Not Found | Pack Movies Hub",
+    };
+  }
+
+  const rawBaseUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || "https://packmovieshub.watch";
+  const baseUrl = rawBaseUrl.replace(/\/+$/, "");
+  const pageUrl = `${baseUrl}/blogs/${blog.slug}`;
+
+  const title = blog.seoSetting?.seoTitle || `${blog.title} | Pack Movies Hub Cinema Blog`;
+  const description = blog.seoSetting?.seoDescription || `${blog.title} - Read in-depth review, analysis, and news on Pack Movies Hub.`;
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: pageUrl,
+    },
+    openGraph: {
+      title,
+      description,
+      url: pageUrl,
+      siteName: "Pack Movies Hub",
+      type: "article",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
+  };
+}
 
 // Safe database fetch with mockup fallback
 async function getBlogBySlug(slug: string) {

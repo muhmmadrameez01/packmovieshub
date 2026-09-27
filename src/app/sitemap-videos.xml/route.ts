@@ -1,6 +1,16 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 
+function escapeXml(str: string | null | undefined): string {
+  if (!str) return "";
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
 export async function GET() {
   const rawBaseUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || "https://packmovieshub.watch";
   const baseUrl = rawBaseUrl.replace(/\/+$/, "");
@@ -26,15 +36,22 @@ export async function GET() {
     });
 
     movies.forEach((movie) => {
+      const loc = `${baseUrl}/movies/${movie.slug}`;
+      const thumb = escapeXml(movie.posterUrl);
+      const title = escapeXml(movie.title);
+      const desc = escapeXml(movie.shortDescription);
+      const contentLoc = escapeXml(movie.trailerUrl);
+      const pubDate = movie.publishDate.toISOString();
+
       xml += `
   <url>
-    <loc>${baseUrl}/movies/${movie.slug}</loc>
+    <loc>${loc}</loc>
     <video:video>
-      <video:thumbnail_loc>${movie.posterUrl}</video:thumbnail_loc>
-      <video:title>${movie.title} Trailer</video:title>
-      <video:description>${movie.shortDescription}</video:description>
-      <video:content_loc>${movie.trailerUrl}</video:content_loc>
-      <video:publication_date>${movie.publishDate.toISOString()}</video:publication_date>
+      <video:thumbnail_loc>${thumb}</video:thumbnail_loc>
+      <video:title>${title} Trailer</video:title>
+      <video:description>${desc}</video:description>
+      <video:content_loc>${contentLoc}</video:content_loc>
+      <video:publication_date>${pubDate}</video:publication_date>
     </video:video>
   </url>`;
     });

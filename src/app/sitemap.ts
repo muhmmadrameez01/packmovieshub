@@ -6,11 +6,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = rawBaseUrl.replace(/\/+$/, "");
 
   // Static routes
-  const routes = ["", "/movies", "/tv-shows", "/blogs", "/search"].map((route) => ({
+  const routes = [
+    "",
+    "/movies",
+    "/tv-shows",
+    "/blogs",
+    "/pack-collection",
+    "/dmca",
+    "/privacy",
+    "/contact",
+  ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date().toISOString(),
     changeFrequency: "daily" as const,
-    priority: route === "" ? 1.0 : 0.8,
+    priority: route === "" ? 1.0 : route.startsWith("/movies") || route.startsWith("/tv-shows") ? 0.9 : 0.7,
   }));
 
   try {

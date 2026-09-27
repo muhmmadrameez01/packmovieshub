@@ -15,6 +15,8 @@ import { authOptions } from "@/lib/auth";
 import { MovieSchema, BreadcrumbsSchema } from "@/components/seo/JsonLd";
 import { MovieComments } from "@/components/shared/MovieComments";
 import { getOptimizedImageUrl } from "@/lib/images";
+import type { Metadata } from "next";
+
 interface MoviePageProps {
   params: Promise<{
     slug: string;
@@ -22,6 +24,55 @@ interface MoviePageProps {
 }
 
 export const revalidate = 600; // Revalidate dynamic details pages every 10 minutes
+
+export async function generateMetadata({ params }: MoviePageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const movie = await getMovieBySlug(slug);
+
+  if (!movie) {
+    return {
+      title: "Movie Not Found | Pack Movies Hub",
+    };
+  }
+
+  const rawBaseUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || "https://packmovieshub.watch";
+  const baseUrl = rawBaseUrl.replace(/\/+$/, "");
+  const pageUrl = `${baseUrl}/movies/${movie.slug}`;
+
+  const year = movie.releaseDate ? ` (${new Date(movie.releaseDate).getFullYear()})` : "";
+  const title = movie.seoSetting?.seoTitle || `${movie.title}${year} Watch & Download in ${movie.quality || "HD"} | Pack Movies Hub`;
+  const description = movie.seoSetting?.seoDescription || movie.shortDescription || `Watch and download ${movie.title} in full ${movie.quality || "HD"} quality with fast direct download links and streaming on Pack Movies Hub.`;
+  const poster = movie.posterUrl || `${baseUrl}/apple-icon.png`;
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: pageUrl,
+    },
+    openGraph: {
+      title,
+      description,
+      url: pageUrl,
+      siteName: "Pack Movies Hub",
+      images: [
+        {
+          url: poster,
+          width: 800,
+          height: 1200,
+          alt: `${movie.title} Poster`,
+        },
+      ],
+      type: "video.movie",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [poster],
+    },
+  };
+}
 
 async function getMovieBySlug(slug: string) {
   try {

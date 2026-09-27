@@ -1,6 +1,16 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 
+function escapeXml(str: string | null | undefined): string {
+  if (!str) return "";
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
 export async function GET() {
   const rawBaseUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || "https://packmovieshub.watch";
   const baseUrl = rawBaseUrl.replace(/\/+$/, "");
@@ -23,13 +33,18 @@ export async function GET() {
     });
 
     movies.forEach((movie) => {
+      const title = escapeXml(`[Movie] ${movie.title} (${movie.quality})`);
+      const link = `${baseUrl}/movies/${movie.slug}`;
+      const desc = escapeXml(movie.shortDescription);
+      const pubDate = movie.publishDate.toUTCString();
+
       rss += `
   <item>
-    <title>[Movie] ${movie.title} (${movie.quality})</title>
-    <link>${baseUrl}/movies/${movie.slug}</link>
-    <guid>${baseUrl}/movies/${movie.slug}</guid>
-    <description>${movie.shortDescription}</description>
-    <pubDate>${movie.publishDate.toUTCString()}</pubDate>
+    <title>${title}</title>
+    <link>${link}</link>
+    <guid>${link}</guid>
+    <description>${desc}</description>
+    <pubDate>${pubDate}</pubDate>
   </item>`;
     });
 
@@ -41,13 +56,18 @@ export async function GET() {
     });
 
     blogs.forEach((blog) => {
+      const title = escapeXml(`[Blog] ${blog.title}`);
+      const link = `${baseUrl}/blogs/${blog.slug}`;
+      const desc = escapeXml(`${blog.title} - Pack Movies Hub Editorial review`);
+      const pubDate = blog.publishDate.toUTCString();
+
       rss += `
   <item>
-    <title>[Blog] ${blog.title}</title>
-    <link>${baseUrl}/blogs/${blog.slug}</link>
-    <guid>${baseUrl}/blogs/${blog.slug}</guid>
-    <description>${blog.title} - Pack Movies Hub Editorial review</description>
-    <pubDate>${blog.publishDate.toUTCString()}</pubDate>
+    <title>${title}</title>
+    <link>${link}</link>
+    <guid>${link}</guid>
+    <description>${desc}</description>
+    <pubDate>${pubDate}</pubDate>
   </item>`;
     });
   } catch (error) {
