@@ -3,6 +3,7 @@ import { Header } from "@/components/shared/Header";
 import { Footer } from "@/components/shared/Footer";
 import { db } from "@/lib/db";
 import Link from "next/link";
+import Image from "next/image";
 import { Film, Calendar, Star, ChevronLeft, ChevronRight } from "lucide-react";
 import { AdSlot } from "@/components/shared/AdSlot";
 import { AdPosition, MovieStatus } from "@prisma/client";
@@ -109,15 +110,17 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-6">
-            {movies.map((movie) => (
+            {movies.map((movie, index) => (
               <Link key={movie.id} href={`/movies/${movie.slug}`} className="group select-none">
                 <Card className="p-0 bg-transparent border-0 overflow-hidden relative space-y-2">
                   <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-border/60 bg-stone-900 group-hover:border-gold/50 group-hover:scale-[1.02] transition-all duration-300">
-                    <img
-                      src={getOptimizedImageUrl(movie.posterUrl)}
+                    <Image
+                      src={getOptimizedImageUrl(movie.posterUrl, 400)}
                       alt={movie.title}
-                      className="w-full h-full object-cover"
-                      loading="lazy"
+                      fill
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                      className="object-cover"
+                      priority={index < 4}
                     />
                     
                     <div className="absolute top-2 left-2 z-10">

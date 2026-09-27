@@ -214,11 +214,13 @@ export default async function MovieDetailsPage({ params }: MoviePageProps) {
           {/* Left Column: Poster display */}
           <div className="col-span-1 space-y-4">
             <div className="relative aspect-[2/3] rounded-2xl overflow-hidden border border-border/80 shadow-2xl bg-stone-900 glow-gold">
-                <img
-                  src={getOptimizedImageUrl(movie.posterUrl)}
+                <Image
+                  src={getOptimizedImageUrl(movie.posterUrl, 600)}
                   alt={movie.title}
-                  className="w-full h-full object-cover"
-                  loading="eager"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 350px"
+                  className="object-cover"
+                  priority
                 />
             </div>
             
