@@ -17,7 +17,7 @@ export default function NotFound() {
           </div>
           
           <h1 className="text-5xl font-extrabold text-white tracking-wider text-glow">404</h1>
-          <h2 className="text-xl font-bold text-stone-200 uppercase">Page Not Found</h2>
+          <h2 className="text-xl font-bold text-stone-200 uppercase">Page Not Founds</h2>
           
           <p className="text-sm text-stone-400 font-light leading-relaxed">
             The cinematic content you are looking for has been removed, renamed, or is temporarily unavailable.

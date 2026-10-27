@@ -3,15 +3,13 @@ const { PrismaMariaDb } = require('@prisma/adapter-mariadb');
 const { PrismaClient } = require('@prisma/client');
 
 async function test() {
-  const adapter = new PrismaMariaDb(process.env.DATABASE_URL);
+  const url = process.env.DATABASE_URL + '?connectionLimit=5';
+  console.log("Connecting with URL:", url.replace(/:[^:@]+@/, ":****@"));
+  const adapter = new PrismaMariaDb(url);
   const prisma = new PrismaClient({ adapter });
-  const movies = await prisma.movie.findMany({
-    take: 5,
-    orderBy: { publishDate: 'desc' },
-    select: { title: true, status: true, publishDate: true }
-  });
-  console.log("Top 5 page 1 movies:", movies);
+  const count = await prisma.movie.count();
+  console.log("SUCCESS! Movie count:", count);
   await prisma.$disconnect();
 }
 
-test();
+test().catch(console.error);
