@@ -1,10 +1,5 @@
 import { PrismaClient } from "@prisma/client";
-import { neonConfig } from "@neondatabase/serverless";
-import { PrismaNeon } from "@prisma/adapter-neon";
-import ws from "ws";
-
-// Set webSocketConstructor for local Node environment
-neonConfig.webSocketConstructor = ws;
+import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 
 declare global {
   // eslint-disable-next-line no-var
@@ -13,13 +8,16 @@ declare global {
 
 let prismaClient: PrismaClient;
 
+function getPrismaClient(): PrismaClient {
+  const adapter = new PrismaMariaDb(process.env.DATABASE_URL!);
+  return new PrismaClient({ adapter });
+}
+
 if (process.env.NODE_ENV === "production") {
-  const adapter = new PrismaNeon({ connectionString: process.env.DATABASE_URL });
-  prismaClient = new PrismaClient({ adapter });
+  prismaClient = getPrismaClient();
 } else {
   if (!global.prisma) {
-    const adapter = new PrismaNeon({ connectionString: process.env.DATABASE_URL });
-    global.prisma = new PrismaClient({ adapter });
+    global.prisma = getPrismaClient();
   }
   prismaClient = global.prisma;
 }
